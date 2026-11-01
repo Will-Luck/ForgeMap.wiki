@@ -1,0 +1,16 @@
+**[Home](Home)**
+
+---
+
+**Getting started**
+- [Installation](Installation)
+- [Privacy and Security](Privacy-and-Security)
+
+**Using Waymark**
+- [Features](Features)
+- [Configuration Reference](Configuration-Reference)
+
+**Reference**
+- [FAQ and Known Limits](FAQ-and-Known-Limits)
+- [CHANGELOG](https://github.com/Will-Luck/waymark/blob/main/CHANGELOG.md)
+- [README tour](https://github.com/Will-Luck/waymark#readme)
