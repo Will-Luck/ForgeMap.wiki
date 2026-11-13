@@ -40,7 +40,7 @@ send (`Sec-Fetch-Site` of `cross-site` or `same-site`).
 Put it behind a reverse proxy that asks for a login (basic auth, or an
 OAuth or forward-auth proxy), or keep it on your LAN or VPN. Publish the
 port on loopback (`-p 127.0.0.1:8080:8080`) unless something in front of it
-guards it.
+guards it. [Behind a login](Installation#behind-a-login) has a Caddy example.
 
 ## Private repos
 

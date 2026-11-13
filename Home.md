@@ -19,7 +19,7 @@ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/waymark -demo
 
 | Page | What is in it |
 |---|---|
-| [Installation](Installation) | The demo, GitHub only, Gitea or Forgejo only, both, tokens and scopes, Docker |
+| [Installation](Installation) | The demo, GitHub only, Gitea or Forgejo only, both, Docker Compose, behind a login, tokens and scopes, Docker |
 | [Privacy and Security](Privacy-and-Security) | What the page shows to anyone who can reach it, and how to keep it private |
 | [Features](Features) | Project states, Needs you, how projects form, notes, ideas, plans, ship log, map |
 | [Configuration Reference](Configuration-Reference) | Every setting, its default and an example |

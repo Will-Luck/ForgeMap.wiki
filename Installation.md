@@ -14,6 +14,8 @@ Forgejo, both, the tokens it needs and the Docker details. Back to the
 - [GitHub only](#github-only)
 - [Gitea or Forgejo only](#gitea-or-forgejo-only)
 - [Both forges](#both-forges)
+- [Docker Compose](#docker-compose)
+- [Behind a login](#behind-a-login)
 - [Images and binaries](#images-and-binaries)
 - [Tokens and scopes](#tokens-and-scopes)
 - [Docker](#docker)
@@ -107,6 +109,67 @@ docker run -d --name waymark --restart unless-stopped \
   -v waymark-data:/data \
   ghcr.io/will-luck/waymark:latest
 ```
+
+## Docker Compose
+
+One service with the settings of [Both forges](#both-forges): the config
+file in `config/waymark.yml` beside it, and the tokens in a `.env` file
+there (Compose reads it), never in the file itself.
+
+```yaml
+# compose.yaml
+services:
+  waymark:
+    image: ghcr.io/will-luck/waymark:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      GITEA_TOKEN: ${GITEA_TOKEN}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+    volumes:
+      - ./config:/config:ro
+      - waymark-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  waymark-data:
+```
+
+```bash
+docker compose up -d
+```
+
+- **Only on `127.0.0.1`:** there is no login, so put one in front before
+  you open it up ([Behind a login](#behind-a-login)).
+- **No healthcheck:** the image has none on purpose. `GET /healthz`
+  answers with each source's state if you want one ([API](API)).
+- **No config file?** Drop the `./config` line and set the variables of
+  [GitHub only](#github-only) or [Gitea or Forgejo only](#gitea-or-forgejo-only)
+  under `environment:`.
+
+## Behind a login
+
+Waymark has no login of its own. Put a reverse proxy in front that asks for
+one. With [Caddy](https://caddyserver.com):
+
+```caddy
+status.example.com {
+  basic_auth {
+    you HASH_FROM_CADDY_HASH_PASSWORD
+  }
+  reverse_proxy 127.0.0.1:8080
+}
+```
+
+- **The hash:** `caddy hash-password` prints it for your password.
+- **Caddy in the same Compose file?** Use `reverse_proxy waymark:8080` and
+  drop Waymark's `ports:` lines.
+- **Live updates** pass through: Caddy streams `/events` as it comes.
+- **Single sign-on:** a forward-auth proxy such as oauth2-proxy or Authelia
+  in front works the same way.
 
 ## Images and binaries
 
