@@ -34,6 +34,7 @@ Open http://127.0.0.1:8080. Every page says it is demo data.
 
 ```bash
 docker run -d --name waymark --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITHUB_TOKEN=github_pat_... \
   -e GITHUB_OWNERS=your-user,your-org \
@@ -54,6 +55,7 @@ docker run -d --name waymark --restart unless-stopped \
 
 ```bash
 docker run -d --name waymark --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITEA_URL=https://git.example.com \
   -e GITEA_TOKEN=... \
@@ -98,6 +100,7 @@ forges:
 
 ```bash
 docker run -d --name waymark --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITEA_TOKEN=... -e GITHUB_TOKEN=... \
   -v "$PWD/config:/config:ro" \
@@ -162,6 +165,11 @@ What needs a GitHub token:
   directory uid 1000 can write.
 - **`/config`** is where `waymark.yml` is read from. Bind-mount the
   directory, read-only.
+- **Locked down:** the commands above add `--read-only`, `--cap-drop ALL`
+  and `--security-opt no-new-privileges` (in Compose: `read_only`,
+  `cap_drop`, `security_opt`). Waymark writes only to `/data` and needs no
+  Linux capabilities. The demo also writes to `/tmp`: run it read-only
+  with `--tmpfs /tmp` too.
 - **Tokens** come in as `-e` variables and are named in the file as
   `${GITHUB_TOKEN}`.
 - **Notes:** mount the notes folder read-only. See
