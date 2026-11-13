@@ -229,13 +229,16 @@ or dropped connection) is tried twice more, after about 1 and 3 seconds.
 When a read times out, or still fails fast after those tries, the reads
 already under way end (at most four at once) and the forge's other repos
 wait for the next pass with their last good data. Its status says it is
-not answering and how many repos were not read; when other reads of that
-pass answered, it names the repo that failed instead. A repo whose last
-read failed is read after the others, so one failing repo does not hold
-them up. A mirror read that a rate limit stopped is tried again within a
-minute of the limit's end; one that failed for a reason that passes (a
-timeout, a dropped connection or a 5xx answer) after 1, 2, 4 and up to 30
-minutes, but not after a 4xx answer such as a repo that is not there.
+not answering and how many repos were not read. When the forge answers
+its other repos, the status instead counts the repos that could not be
+read, says how many more the stop left unread, and names the first
+failure; it keeps doing so while that repo fails on its own. A repo whose
+last read failed is read after the others, so one failing repo does not
+hold them up. A mirror read that a rate limit stopped is tried again
+within a minute of the limit's end; one that failed for a reason that
+passes (a timeout, a dropped connection or a 5xx answer) after 1, 2, 4 and
+up to 30 minutes, but not after a 4xx answer such as a repo that is not
+there.
 
 Without a token every GitHub read counts against the 60 an hour GitHub
 allows your address, even an unchanged (304) answer, and other programs on
