@@ -39,8 +39,11 @@ and none needs a token. Back to the
 
 ## Stability
 
-**Fields are added, never renamed or removed.** A new release can add a key
-anywhere, so read the keys you need and ignore the rest.
+**Fields are added, never renamed or removed.** Only a major version can
+rename or remove one, and the
+[CHANGELOG](https://github.com/Will-Luck/waymark/blob/main/CHANGELOG.md)
+names it. A new release can add a key anywhere, so read the keys you need
+and ignore the rest.
 
 ## Site JSON
 
@@ -70,6 +73,7 @@ anywhere, so read the keys you need and ignore the rest.
 |---|---|
 | `refreshed_at` | When the current data was assembled |
 | `sources` | Each source the page shows: `name`, `label` (its name on the page), `ok`, `refreshed_at`, and its `error` or `note` |
+| `overview` | A hash of the overview's head (the tiles, the week strip and Needs you) and of which projects are on the board in which state. It changes when any of those does, and not for a newer refresh time alone |
 | `hashes` | Each project's slug and a hash that changes whenever anything shown for it changes |
 
 ## Health
@@ -103,23 +107,35 @@ sends a `: ping` comment every 25 seconds, and these events:
 | `project` | `{"slug": "...", "hash": "..."}`: that project changed |
 | `activity` | One new event, with the keys of `events` above |
 | `tick` | The header's state: `/api/live.json` without `hashes` |
+| `renew` | `{}`: the stream ends here, as planned (see below) |
 
 - **At most 256 streams** are open at once. The next one gets `503` with
   `Retry-After: 30`.
-- **A stream ends after 30 minutes.** Connect again; a browser's
-  `EventSource` does that on its own.
+- **A stream ends after 30 minutes,** with a `renew` event and `retry: 1000`
+  first, so a client can tell a planned end from a dropped connection.
+  Connect again; a browser's `EventSource` does that on its own, a second
+  later.
+- **A write that waits 30 seconds** ends the stream: a client that stops
+  reading loses it.
 
 ## Atom feed
 
-`GET /feed.atom` gives the newest 100 events, newest first, as Atom
-(`application/atom+xml`). Each entry's id is made from the event's id, so it
-never changes, and its link is the project's page.
+`GET /feed.atom` gives the newest 100 events of the last 14 days, newest
+first, as Atom (`application/atom+xml`). Each entry's id is
+`urn:waymark:event:` and the event's id, so it never changes; its title is
+the event's text as the page words it, its category the event's kind, and
+its link the project's page.
 
 - **`?kind=`** keeps the kinds you list, comma separated: `release`,
   `deploy`, `container`, `ci`, `commits`, `issues`, `probe`, `note`, `tier`.
-  An unknown kind or project gives an empty feed.
 - **`?project=<slug>`** keeps one project's events.
-- **The same privacy as the page:** a repo the page hides is not in the feed.
+- **An unknown kind or project** gives an empty feed, not an error.
+- **The same privacy as the page:** a repo the page hides is not in the
+  feed, and note changes are in it only with a notes source.
+- **Links** use the address the feed was read at. A proxy in front must
+  pass the original `Host` header (for nginx, `proxy_set_header Host
+  $host`), and one that ends TLS should send `X-Forwarded-Proto: https`, or
+  the links start with `http`.
 
 For example `/feed.atom?kind=release,ci&project=beacon` follows one
 project's releases and CI.
@@ -130,13 +146,17 @@ project's releases and CI.
 page's command palette does.
 
 - **What it costs:** an early run of the normal pass. Every forge is listed
-  again, and a repo's detail is read only when its list entry moved or its
-  last read failed. Mirrors read in the last 5 minutes, and the heatmap,
-  filed-idea search, F-Droid and probes read in the last 2 minutes, are not
-  read again. A rate-limited forge is not asked.
-- **At most one a minute:** the answer is `202` with `{"queued": true}`,
-  or `{"queued": false, "next_at": "..."}` when one started less than a
-  minute ago.
+  again and the projects and ideas files are read again, and a repo's
+  detail is read only when its list entry moved or its last read failed.
+  Mirrors read in the last 5 minutes, and the heatmap, filed-idea search,
+  F-Droid and probes read in the last 2 minutes, are not read again. A
+  rate-limited forge is not asked.
+- **At most one a minute:** the answer is `202` with
+  `{"ok": true, "queued": true}`, or, when one was queued less than a
+  minute ago, `200` with
+  `{"ok": true, "queued": false, "last_at": "...", "next_at": "..."}`: the
+  last was queued at `last_at`, and the next can start at `next_at` (RFC
+  3339, UTC).
 - **Turn it off:** `refresh: false` in the config file (or
   `WAYMARK_REFRESH=false`) makes it answer `404`, and the palette has no
   Refresh now.
