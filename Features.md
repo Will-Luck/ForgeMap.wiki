@@ -1,7 +1,7 @@
 # Features
 
-This page explains what each part of Waymark shows and the rules behind it.
-Back to the [README](https://github.com/Will-Luck/waymark#readme).
+This page explains what each part of ForgeMap shows and the rules behind it.
+Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 
 ## Contents
 
@@ -20,7 +20,7 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
 
 ## What it shows
 
-Waymark shows each project's state, what is waiting on you, versions and
+ForgeMap shows each project's state, what is waiting on you, versions and
 deploys, CI, issues, plans in progress, a ship log and a map.
 
 Nothing on the page is typed in by hand: every state comes from the forges,
@@ -150,7 +150,7 @@ me** for a random idea. Settings: [`ideas`](Configuration-Reference#ideas).
 
 ## Plans and changelogs
 
-- **Plans:** Waymark reads dated plan files from each primary repo
+- **Plans:** ForgeMap reads dated plan files from each primary repo
   (`plans.dirs`, by default `docs/plans` and `docs/superpowers/plans`):
   Markdown files named `2026-10-28-new-editor.md`, or dated folders with a
   `plan.md`.

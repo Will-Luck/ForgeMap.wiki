@@ -1,14 +1,14 @@
-# Waymark
+# ForgeMap
 
-Waymark is a self-hosted, read-only page that shows every project on your
+ForgeMap is a self-hosted, read-only page that shows every project on your
 Gitea, Forgejo and GitHub accounts: what is active, what is deployed, and
 what waits on you. For a picture tour of every page, see the
-[README](https://github.com/Will-Luck/waymark#readme).
+[README](https://github.com/Will-Luck/forgemap#readme).
 
 **Try it in one command** (invented demo data, no token, no network):
 
 ```bash
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/waymark -demo
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/forgemap -demo
 ```
 
 > **There is no login.** Anyone who can reach the page sees what it shows.
@@ -27,4 +27,4 @@ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/waymark -demo
 | [API](API) | Each read-only endpoint, its keys, `/healthz` for monitors, a dashboard example |
 
 Changes between versions are in the
-[CHANGELOG](https://github.com/Will-Luck/waymark/blob/main/CHANGELOG.md).
+[CHANGELOG](https://github.com/Will-Luck/forgemap/blob/main/CHANGELOG.md).

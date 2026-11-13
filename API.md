@@ -1,9 +1,9 @@
 # API
 
-Waymark serves what its pages show as JSON, a live stream and an Atom feed,
+ForgeMap serves what its pages show as JSON, a live stream and an Atom feed,
 for dashboards, uptime monitors and feed readers. Every endpoint only reads,
 and none needs a token. Back to the
-[README](https://github.com/Will-Luck/waymark#readme).
+[README](https://github.com/Will-Luck/forgemap#readme).
 
 > **There is no login here either.** Anyone who can reach the page can read
 > all of this. See [Privacy](Privacy-and-Security).
@@ -41,7 +41,7 @@ and none needs a token. Back to the
 
 **Fields are added, never renamed or removed.** Only a major version can
 rename or remove one, and the
-[CHANGELOG](https://github.com/Will-Luck/waymark/blob/main/CHANGELOG.md)
+[CHANGELOG](https://github.com/Will-Luck/forgemap/blob/main/CHANGELOG.md)
 names it. A new release can add a key anywhere, so read the keys you need
 and ignore the rest.
 
@@ -122,7 +122,7 @@ sends a `: ping` comment every 25 seconds, and these events:
 
 `GET /feed.atom` gives the newest 100 events of the last 14 days, newest
 first, as Atom (`application/atom+xml`). Each entry's id is
-`urn:waymark:event:` and the event's id, so it never changes; its title is
+`urn:forgemap:event:` and the event's id, so it never changes; its title is
 the event's text as the page words it, its category the event's kind, and
 its link the project's page.
 
@@ -158,7 +158,7 @@ page's command palette does.
   last was queued at `last_at`, and the next can start at `next_at` (RFC
   3339, UTC).
 - **Turn it off:** `refresh: false` in the config file (or
-  `WAYMARK_REFRESH=false`) makes it answer `404`, and the palette has no
+  `FORGEMAP_REFRESH=false`) makes it answer `404`, and the palette has no
   Refresh now.
 - **Cross-site:** a request that another site makes a browser send
   (`Sec-Fetch-Site` of `cross-site` or `same-site`) gets `403`.
@@ -166,10 +166,10 @@ page's command palette does.
 ### From a push webhook
 
 A forge webhook can call it on every push, so a push shows up without
-waiting for the next list (Waymark lists every forge once a minute anyway).
+waiting for the next list (ForgeMap lists every forge once a minute anyway).
 In Gitea or Forgejo: the repo's or the org's **Settings**, **Webhooks**, a
 **Gitea** webhook to `https://status.example.com/api/refresh`, method
-`POST`, for push events. The forge must reach Waymark: behind a login, let
+`POST`, for push events. The forge must reach ForgeMap: behind a login, let
 the forge's address through to `/api/refresh`, or skip the webhook.
 
 ## Dashboards
@@ -180,12 +180,12 @@ count and the Needs you count:
 ```yaml
 # services.yaml
 - Status:
-    - Waymark:
+    - ForgeMap:
         href: https://status.example.com
         description: Project status
         widget:
           type: customapi
-          url: http://waymark:8080/api/site.json
+          url: http://forgemap:8080/api/site.json
           refreshInterval: 60000
           mappings:
             - field:
@@ -199,6 +199,6 @@ count and the Needs you count:
 ```
 
 - **Once a minute is enough:** `site.json` holds every project's detail, so
-  it is large on a big site, and Waymark reads the forges once a minute.
-- **Behind a login:** point the widget at Waymark's own port from the
+  it is large on a big site, and ForgeMap reads the forges once a minute.
+- **Behind a login:** point the widget at ForgeMap's own port from the
   dashboard's network, not through the login proxy.

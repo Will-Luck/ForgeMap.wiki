@@ -1,8 +1,8 @@
 # Configuration
 
-> The master copy of this page lives in the repo at [docs/configuration.md](https://github.com/Will-Luck/waymark/blob/main/docs/configuration.md); a test there fails when a setting has no entry.
+> The master copy of this page lives in the repo at [docs/configuration.md](https://github.com/Will-Luck/forgemap/blob/main/docs/configuration.md); a test there fails when a setting has no entry.
 
-Waymark reads one YAML file. With no file it runs from environment variables
+ForgeMap reads one YAML file. With no file it runs from environment variables
 alone (the [quick start](#environment-only-quick-start)). Everything here is
 optional except at least one forge.
 
@@ -21,17 +21,17 @@ optional except at least one forge.
 - [The Docker feed](#the-docker-feed)
 - [The activity feed](#the-activity-feed)
 
-A complete example is [`waymark.example.yml`](https://github.com/Will-Luck/waymark/blob/main/waymark.example.yml).
+A complete example is [`forgemap.example.yml`](https://github.com/Will-Luck/forgemap/blob/main/forgemap.example.yml).
 
 ## Where the config comes from
 
-1. The file named by `WAYMARK_CONFIG`, if it is set.
-2. Otherwise `/config/waymark.yml`, if it exists. In Docker, bind-mount a
+1. The file named by `FORGEMAP_CONFIG`, if it is set.
+2. Otherwise `/config/forgemap.yml`, if it exists. In Docker, bind-mount a
    directory there read-only: `-v "$PWD/config:/config:ro"`.
 3. Otherwise no file: the [environment-only quick
    start](#environment-only-quick-start).
 
-An unknown key is an error that names the key, and Waymark does not start
+An unknown key is an error that names the key, and ForgeMap does not start
 until the config is valid. Errors never repeat a token.
 
 ### `${VAR}` expansion
@@ -53,14 +53,14 @@ an empty string.
 
 | Variable | Used for | Default |
 |---|---|---|
-| `WAYMARK_CONFIG` | Path of the config file | `/config/waymark.yml` when it exists |
-| `WAYMARK_LISTEN` | Address to serve on, when the file has no `listen` | `:8080` |
+| `FORGEMAP_CONFIG` | Path of the config file | `/config/forgemap.yml` when it exists |
+| `FORGEMAP_LISTEN` | Address to serve on, when the file has no `listen` | `:8080` |
 | `DATA_DIR` | State directory, when the file has no `data_dir` | `/data` |
-| `WAYMARK_TITLE` | Page title, when the file has no `site.title` | `Waymark` |
+| `FORGEMAP_TITLE` | Page title, when the file has no `site.title` | `ForgeMap` |
 | `TZ` | Time zone, when the file has no `site.timezone` | `UTC` |
-| `WAYMARK_INCLUDE_PRIVATE` | `true` or `false`: show private repos, when the file has no `include_private` (the only way in the quick start) | `false` |
-| `WAYMARK_FORKS` | Quick start only: `true` or `false`, track forks too (a file sets `forges[].forks` per forge) | `false` |
-| `WAYMARK_REFRESH` | `true` or `false`: offer Refresh now and `POST /api/refresh`, when the file has no `refresh` | `true` |
+| `FORGEMAP_INCLUDE_PRIVATE` | `true` or `false`: show private repos, when the file has no `include_private` (the only way in the quick start) | `false` |
+| `FORGEMAP_FORKS` | Quick start only: `true` or `false`, track forks too (a file sets `forges[].forks` per forge) | `false` |
+| `FORGEMAP_REFRESH` | `true` or `false`: offer Refresh now and `POST /api/refresh`, when the file has no `refresh` | `true` |
 | `GITEA_URL` | Quick start only: your Gitea or Forgejo address | none |
 | `GITEA_TOKEN` | Quick start only: its read-only token | none |
 | `GITEA_OWNERS` | Quick start only: comma-separated users and orgs to track | the token user's own repos only |
@@ -72,7 +72,7 @@ file, name them yourself: `token: ${GITHUB_TOKEN}`.
 
 ### Environment-only quick start
 
-With no config file, Waymark makes up to two forges from the environment:
+With no config file, ForgeMap makes up to two forges from the environment:
 
 - `GITEA_URL` or `GITEA_TOKEN` set: a forge with id `gitea`, type `gitea`,
   owners from `GITEA_OWNERS`, heatmap on.
@@ -81,7 +81,7 @@ With no config file, Waymark makes up to two forges from the environment:
 
 Every other setting takes its default: no projects file, no ideas file, no
 notes, no Docker, homepages probed, private repos and forks left out
-(`WAYMARK_INCLUDE_PRIVATE=true` and `WAYMARK_FORKS=true` show them). Each
+(`FORGEMAP_INCLUDE_PRIVATE=true` and `FORGEMAP_FORKS=true` show them). Each
 tracked repo becomes a project; a repo with the same name on both forges is
 one project, with Gitea first.
 
@@ -89,13 +89,13 @@ one project, with Gitea first.
 
 | Flag | What it does |
 |---|---|
-| `-listen <addr>` | Serve on this address; wins over `listen` and `WAYMARK_LISTEN` |
+| `-listen <addr>` | Serve on this address; wins over `listen` and `FORGEMAP_LISTEN` |
 | `-demo` | Serve an invented team from a built-in fake forge: no config, no network, every page says it is demo data |
 | `-dump <path>` | Collect once, write the assembled site JSON to the path and exit |
 | `-fixture <path>` | Serve a saved site JSON file (no sources are read); an edit to the file is served within a second and sent to open pages as a live update |
-| `-version` | Print `waymark <version>` and exit |
+| `-version` | Print `forgemap <version>` and exit |
 
-At start the log says which config it read (`config: /config/waymark.yml`,
+At start the log says which config it read (`config: /config/forgemap.yml`,
 or `config: environment only`), and warns of a token whose `${VAR}` is
 empty or not set; it never prints a value.
 
@@ -109,7 +109,7 @@ off.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `site.title` | string | `Waymark` (or `WAYMARK_TITLE`) | The page title, header and footer |
+| `site.title` | string | `ForgeMap` (or `FORGEMAP_TITLE`) | The page title, header and footer |
 | `site.timezone` | string | `$TZ`, else `UTC` | An IANA zone such as `Europe/Paris`. Every date and time on the page is written in it, and "today" and the week boundaries follow it |
 | `site.you` | list of strings | `[]` | Your names as notes write them. Only the `claude-memory` notes type reads it; with no names, nothing in those notes waits on you |
 
@@ -124,7 +124,7 @@ site:
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `include_private` | bool | `false` (or `WAYMARK_INCLUDE_PRIVATE`) | `false` drops private repos everywhere: projects, needs-you, ideas, events, the ship log and the map. `true` shows them like any other repo |
+| `include_private` | bool | `false` (or `FORGEMAP_INCLUDE_PRIVATE`) | `false` drops private repos everywhere: projects, needs-you, ideas, events, the ship log and the map. `true` shows them like any other repo |
 
 The page has no login, so private repos are off unless you turn them on.
 With `true`, everything the [privacy list](Privacy-and-Security#there-is-no-login)
@@ -160,7 +160,7 @@ With `false`, a repo shows only once it is known to be public:
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `refresh` | bool | `true` (or `WAYMARK_REFRESH`) | `true` offers **Refresh now** in the command palette and answers `POST /api/refresh` (a forge's push webhook can call it). `false` takes Refresh now out of the palette, and `POST /api/refresh` answers 404 |
+| `refresh` | bool | `true` (or `FORGEMAP_REFRESH`) | `true` offers **Refresh now** in the command palette and answers `POST /api/refresh` (a forge's push webhook can call it). `false` takes Refresh now out of the palette, and `POST /api/refresh` answers 404 |
 
 A refresh is an early run of the usual reads, at most one a minute: every
 forge is listed again and the projects and ideas files are read again, and a
@@ -186,7 +186,7 @@ release).
 |---|---|---|---|
 | `forges[].id` | string | required | Your name for the forge. The projects file uses it as a repo key (`- gitea: acme/tool`), and it names the forge's source status. Unique, and not one of `registry`, `heatmap`, `ideas`, `docker`, `probes`, `notes`, `fdroid` |
 | `forges[].type` | string | required | `gitea`, `forgejo` (the same API) or `github`. The page names the forge by it (Gitea, Forgejo, GitHub), or Codeberg for one on `codeberg.org` |
-| `forges[].url` | string | required for `gitea`; `https://api.github.com` for `github` | Gitea or Forgejo: the site address, such as `https://git.example.com` (Waymark adds `/api/v1`, so leave it off). GitHub: the API root. An `http://` or `https://` address with no user name or password (the token goes in `token`). GitHub Enterprise Server is not supported yet: Waymark sends GraphQL to `<url>/graphql`, which it serves elsewhere |
+| `forges[].url` | string | required for `gitea`; `https://api.github.com` for `github` | Gitea or Forgejo: the site address, such as `https://git.example.com` (ForgeMap adds `/api/v1`, so leave it off). GitHub: the API root. An `http://` or `https://` address with no user name or password (the token goes in `token`). GitHub Enterprise Server is not supported yet: ForgeMap sends GraphQL to `<url>/graphql`, which it serves elsewhere |
 | `forges[].token` | string | none | A read-only token (see [Tokens and scopes](Installation#tokens-and-scopes)). **Gitea and Forgejo** need one: without it their API answers 401 and the forge's source shows as failing. **GitHub** runs without one but lists nothing: only repos the projects file names are read, and only lightly (the repo, its open issues when it has some, and its latest release; 60 requests an hour). Its source stays OK, and says why when that leaves `owners` unlisted or nothing to read. A `${VAR}` here that is empty or not set is warned of at start |
 | `forges[].owners` | list of strings | `[]` | The users and orgs whose repos are tracked; each repo becomes a project unless the projects file claims or hides it. Empty means the token user's own repos only, on every forge type: not repos the user collaborates on, and not its organisations' repos. List an org or another user to track theirs (and list yourself too, to keep your own); Gitea and Forgejo read each owner's own list, as GitHub does, so this is any user or org, not only one the token user belongs to (an org is read from its own list when the token has the read:organization scope, and from the same list as a user when it does not). An owner with no repos the token can see, or no such owner, is logged once. A Gitea or Forgejo list longer than 40 pages (2,000 repos) stops there, and the forge's status says so. A repo the projects file names is read even when its owner is not listed |
 | `forges[].heatmap` | bool | `true` | Add the token user's contribution days to the ship log's year of commits: Gitea's heatmap, or GitHub's contribution calendar (needs a token). It counts all of that user's activity, private repos included, whatever `include_private` says: a number per day, no repo names. Turn it off for a forge that mirrors another, or mirrored commits count twice |
@@ -242,7 +242,7 @@ there.
 
 Without a token every GitHub read counts against the 60 an hour GitHub
 allows your address, even an unchanged (304) answer, and other programs on
-that address share them. When an answer says none are left, Waymark asks
+that address share them. When an answer says none are left, ForgeMap asks
 nothing more until the reset it names. A fine-grained token with read-only
 access to public repositories makes unchanged answers free and allows 5,000
 an hour; with a token the forge also lists its `owners` (the token user's
@@ -272,7 +272,7 @@ in a forge repo. Set `projects.file`, or all three of `projects.forge`,
 projects:
   file: /config/projects.yaml
 # or
-projects: {forge: gitea, repo: acme/waymark-config, path: projects.yaml}
+projects: {forge: gitea, repo: acme/forgemap-config, path: projects.yaml}
 ```
 
 The file is read again when it changes (a local file's modification time, or
@@ -290,18 +290,18 @@ good copy and says why in the source status.
 | `ideas.forge` | string | none | Or read the ideas file through this forge id |
 | `ideas.repo` | string | none | `owner/name` of the repo holding it |
 | `ideas.path` | string | none | Its path in that repo |
-| `ideas.marker` | string | `waymark-idea:` | The line "File as issue" puts last in a new issue's body, followed by the idea's id; Waymark searches for it to find issues already filed. It needs a letter or a digit |
+| `ideas.marker` | string | `forgemap-idea:` | The line "File as issue" puts last in a new issue's body, followed by the idea's id; ForgeMap searches for it to find issues already filed. It needs a letter or a digit |
 
 ```yaml
 ideas:
   labels: [idea]
   file: /config/ideas.json
-  marker: "waymark-idea:"
+  marker: "forgemap-idea:"
 ```
 
 Quote the marker: an unquoted value that ends in `:` is read as a mapping
 and the file fails to load. Label ideas come from each repo's 10 newest open
-issues, the ones Waymark already reads. Finding filed ideas on GitHub needs a
+issues, the ones ForgeMap already reads. Finding filed ideas on GitHub needs a
 token (it uses the issue search).
 
 ### needs_you
@@ -390,8 +390,8 @@ bar count every check.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `listen` | string | `WAYMARK_LISTEN`, else `:8080` | The address to serve on. `-listen` wins |
-| `data_dir` | string | `DATA_DIR`, else `/data` | Where Waymark keeps `state.json` (events for 90 days, probe history, each project's last state) and the last good projects and ideas files. The image declares it a volume |
+| `listen` | string | `FORGEMAP_LISTEN`, else `:8080` | The address to serve on. `-listen` wins |
+| `data_dir` | string | `DATA_DIR`, else `/data` | Where ForgeMap keeps `state.json` (events for 90 days, probe history, each project's last state) and the last good projects and ideas files. The image declares it a volume |
 
 ## The projects file
 
@@ -405,7 +405,7 @@ owner: acme
 categories:
   - {key: services, label: Services, icon: server, hue: 150}
   - {key: apps, label: Apps, icon: layout-dashboard, hue: 210}
-hide_repos: [waymark-config, scratch]
+hide_repos: [forgemap-config, scratch]
 projects:
   - slug: beacon
     name: Beacon
@@ -560,7 +560,7 @@ front matter (`name`, `description`, `modified`). Most people want
 
 ## Plans and changelogs
 
-**Plans.** In each primary repo, Waymark looks in the plan folders for
+**Plans.** In each primary repo, ForgeMap looks in the plan folders for
 Markdown files whose names start with a date, `2026-10-28-new-editor.md`, or
 dated folders holding a `plan.md`. A plan shows under "Next up" with its
 first heading and its checkboxes counted ("3 of 7") while it is partly done
@@ -572,21 +572,21 @@ released version and date.
 
 ## The Docker feed
 
-The feed lets Waymark see containers without the Docker socket.
-[`scripts/docker-feed.sh`](https://github.com/Will-Luck/waymark/blob/main/scripts/docker-feed.sh) writes
+The feed lets ForgeMap see containers without the Docker socket.
+[`scripts/docker-feed.sh`](https://github.com/Will-Luck/forgemap/blob/main/scripts/docker-feed.sh) writes
 `docker ps -a --format '{{json .}}'` to `$FEED_DIR/docker.json` (default
-`/var/lib/waymark-feed`) by write-and-rename. Run it from the host's cron
+`/var/lib/forgemap-feed`) by write-and-rename. Run it from the host's cron
 every minute:
 
 ```cron
-* * * * * FEED_DIR=/var/lib/waymark-feed /usr/local/bin/docker-feed.sh
+* * * * * FEED_DIR=/var/lib/forgemap-feed /usr/local/bin/docker-feed.sh
 ```
 
 Mount the directory, never the single file (a rename detaches a
 single-file bind mount), and point `docker.feed` at the file inside it:
 
 ```bash
-docker run ... -v /var/lib/waymark-feed:/feed:ro ...
+docker run ... -v /var/lib/forgemap-feed:/feed:ro ...
 ```
 
 ```yaml
@@ -594,12 +594,12 @@ docker:
   feed: /feed/docker.json
 ```
 
-With `docker.host` instead, Waymark asks the Engine API directly. A socket
+With `docker.host` instead, ForgeMap asks the Engine API directly. A socket
 mount gives the container control of Docker even when mounted `:ro`, so
 prefer a socket proxy that allows only container listing (for example
 `CONTAINERS=1` on a docker-socket-proxy). Mounting the socket itself also
 needs its group: `--group-add $(stat -c %g /var/run/docker.sock)`, because
-Waymark runs as uid 1000.
+ForgeMap runs as uid 1000.
 
 ## The activity feed
 

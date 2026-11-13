@@ -1,7 +1,7 @@
 # Privacy and Security
 
-This page lists everything Waymark shows to anyone who can reach it, and how
-to keep it private. Back to the [README](https://github.com/Will-Luck/waymark#readme).
+This page lists everything ForgeMap shows to anyone who can reach it, and how
+to keep it private. Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 
 ## There is no login
 
@@ -30,13 +30,13 @@ data. All of it:
 ## Anyone can ask for a refresh
 
 Anyone who can reach it can also ask for a refresh, with **Refresh now** or
-`POST /api/refresh`. Waymark starts at most one a minute; a request inside
+`POST /api/refresh`. ForgeMap starts at most one a minute; a request inside
 that minute starts nothing and says when the next can start. A refresh
 only reads again, and only what changed or failed: every forge's repo list
 and the projects and ideas files, and a repo's detail where its list moved
 or its last read failed, on every forge (see [API](API#refresh)).
 
-`refresh: false` in the config file (or `WAYMARK_REFRESH=false`) turns
+`refresh: false` in the config file (or `FORGEMAP_REFRESH=false`) turns
 refreshes off: the palette has no Refresh now, and `POST /api/refresh`
 answers 404.
 
@@ -60,7 +60,7 @@ answered, a project or mirror from the projects file whose privacy is
 unknown stays hidden.
 
 To show private repos, set `include_private: true` (or
-`WAYMARK_INCLUDE_PRIVATE=true` without a file): then everything above shows
+`FORGEMAP_INCLUDE_PRIVATE=true` without a file): then everything above shows
 for them too, to anyone who can reach the page, so only behind a login.
 
 A GitHub forge **without a token** cannot tell that a repo the projects file
@@ -97,5 +97,5 @@ More detail: [`probes`](Configuration-Reference#probes).
   The page also keeps `theme`, `lastVisit` and `lastVisitBaseline` in the
   visitor's localStorage.
 - **Nothing from other sites:** every response carries a
-  Content-Security-Policy that lets the page load only from Waymark itself,
-  so it loads nothing from other sites. Waymark serves its own fonts.
+  Content-Security-Policy that lets the page load only from ForgeMap itself,
+  so it loads nothing from other sites. ForgeMap serves its own fonts.

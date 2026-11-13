@@ -1,8 +1,8 @@
 # Installation
 
-This page covers every way to run Waymark: the demo, GitHub, Gitea or
+This page covers every way to run ForgeMap: the demo, GitHub, Gitea or
 Forgejo, both, the tokens it needs and the Docker details. Back to the
-[README](https://github.com/Will-Luck/waymark#readme).
+[README](https://github.com/Will-Luck/forgemap#readme).
 
 > **There is no login.** Read [Privacy](Privacy-and-Security) first. Publish the port
 > on loopback (`-p 127.0.0.1:8080:8080`) unless something in front of it
@@ -27,7 +27,7 @@ An invented team's projects from a built-in fake forge: no token, no config,
 no network.
 
 ```bash
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/waymark -demo
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/forgemap -demo
 ```
 
 Open http://127.0.0.1:8080. Every page says it is demo data.
@@ -35,35 +35,35 @@ Open http://127.0.0.1:8080. Every page says it is demo data.
 ## GitHub only
 
 ```bash
-docker run -d --name waymark --restart unless-stopped \
+docker run -d --name forgemap --restart unless-stopped \
   --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITHUB_TOKEN=github_pat_... \
   -e GITHUB_OWNERS=your-user,your-org \
   -e TZ=Europe/Paris \
-  -v waymark-data:/data \
-  ghcr.io/will-luck/waymark:latest
+  -v forgemap-data:/data \
+  ghcr.io/will-luck/forgemap:latest
 ```
 
 - **Each public repo** of the listed owners becomes a project.
 - **Leave `GITHUB_OWNERS` out** to track only the token user's own repos;
   list orgs or other users to track theirs.
 - **Private repos stay off.** To show them, add
-  `-e WAYMARK_INCLUDE_PRIVATE=true`: their names, issues, commits and CI then
+  `-e FORGEMAP_INCLUDE_PRIVATE=true`: their names, issues, commits and CI then
   show to anyone who can reach the page, so put a login in front of it first
   ([privacy](Privacy-and-Security)).
 
 ## Gitea or Forgejo only
 
 ```bash
-docker run -d --name waymark --restart unless-stopped \
+docker run -d --name forgemap --restart unless-stopped \
   --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITEA_URL=https://git.example.com \
   -e GITEA_TOKEN=... \
   -e GITEA_OWNERS=your-user,your-org \
-  -v waymark-data:/data \
-  ghcr.io/will-luck/waymark:latest
+  -v forgemap-data:/data \
+  ghcr.io/will-luck/forgemap:latest
 ```
 
 - **The same rule:** leave `GITEA_OWNERS` out to track only the token user's
@@ -71,7 +71,7 @@ docker run -d --name waymark --restart unless-stopped \
   or other users to track theirs.
 - **The token is required.** Gitea and Forgejo need it; without one their
   API refuses the list.
-- **Private repos stay off here too:** `-e WAYMARK_INCLUDE_PRIVATE=true`
+- **Private repos stay off here too:** `-e FORGEMAP_INCLUDE_PRIVATE=true`
   shows them, behind a login.
 
 ## Both forges
@@ -82,7 +82,7 @@ name on both forges becomes one project: the first forge holds the primary
 latest release).
 
 ```yaml
-# config/waymark.yml
+# config/forgemap.yml
 site:
   title: Team status
   timezone: Europe/Paris
@@ -101,26 +101,26 @@ forges:
 ```
 
 ```bash
-docker run -d --name waymark --restart unless-stopped \
+docker run -d --name forgemap --restart unless-stopped \
   --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:8080:8080 \
   -e GITEA_TOKEN=... -e GITHUB_TOKEN=... \
   -v "$PWD/config:/config:ro" \
-  -v waymark-data:/data \
-  ghcr.io/will-luck/waymark:latest
+  -v forgemap-data:/data \
+  ghcr.io/will-luck/forgemap:latest
 ```
 
 ## Docker Compose
 
 One service with the settings of [Both forges](#both-forges): the config
-file in `config/waymark.yml` beside it, and the tokens in a `.env` file
+file in `config/forgemap.yml` beside it, and the tokens in a `.env` file
 there (Compose reads it), never in the file itself.
 
 ```yaml
 # compose.yaml
 services:
-  waymark:
-    image: ghcr.io/will-luck/waymark:latest
+  forgemap:
+    image: ghcr.io/will-luck/forgemap:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -129,13 +129,13 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
     volumes:
       - ./config:/config:ro
-      - waymark-data:/data
+      - forgemap-data:/data
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 
 volumes:
-  waymark-data:
+  forgemap-data:
 ```
 
 ```bash
@@ -152,7 +152,7 @@ docker compose up -d
 
 ## Behind a login
 
-Waymark has no login of its own. Put a reverse proxy in front that asks for
+ForgeMap has no login of its own. Put a reverse proxy in front that asks for
 one. With [Caddy](https://caddyserver.com):
 
 ```caddy
@@ -165,8 +165,8 @@ status.example.com {
 ```
 
 - **The hash:** `caddy hash-password` prints it for your password.
-- **Caddy in the same Compose file?** Use `reverse_proxy waymark:8080` and
-  drop Waymark's `ports:` lines.
+- **Caddy in the same Compose file?** Use `reverse_proxy forgemap:8080` and
+  drop ForgeMap's `ports:` lines.
 - **Live updates** pass through: Caddy streams `/events` as it comes.
 - **Single sign-on:** a forward-auth proxy such as oauth2-proxy or Authelia
   in front works the same way.
@@ -175,15 +175,15 @@ status.example.com {
 
 | What | Where |
 |---|---|
-| **Images** | `ghcr.io/will-luck/waymark` and `willluck/waymark` on Docker Hub, for amd64 and arm64 |
-| **Binaries** | Linux (amd64, arm64, armv7) and macOS (amd64, arm64), on the [releases page](https://github.com/Will-Luck/waymark/releases) |
+| **Images** | `ghcr.io/will-luck/forgemap` and `willluck/forgemap` on Docker Hub, for amd64 and arm64 |
+| **Binaries** | Linux (amd64, arm64, armv7) and macOS (amd64, arm64), on the [releases page](https://github.com/Will-Luck/forgemap/releases) |
 
-Run the binary as `waymark` with the same variables and `DATA_DIR` set to a
-folder it can write, or `waymark -demo`.
+Run the binary as `forgemap` with the same variables and `DATA_DIR` set to a
+folder it can write, or `forgemap -demo`.
 
 ## Tokens and scopes
 
-Waymark only reads. Give it a token that can only read.
+ForgeMap only reads. Give it a token that can only read.
 
 ### Gitea and Forgejo
 
@@ -197,7 +197,7 @@ A fine-grained token with read-only **Metadata**, **Contents**, **Issues**,
 **Pull requests** and **Actions** on the repos to track (choose "All
 repositories" to pick up new ones). Use a fine-grained token where you can.
 A classic token with no scopes reads public repos only; for private repos it
-needs `repo`, which also allows writing. Waymark never writes, but that
+needs `repo`, which also allows writing. ForgeMap never writes, but that
 token could.
 
 What needs a GitHub token:
@@ -226,11 +226,11 @@ What needs a GitHub token:
 - **`/data`** is a volume: `state.json` (events for 90 days, probe history)
   and the last good projects and ideas files. Use a named volume, or a
   directory uid 1000 can write.
-- **`/config`** is where `waymark.yml` is read from. Bind-mount the
+- **`/config`** is where `forgemap.yml` is read from. Bind-mount the
   directory, read-only.
 - **Locked down:** the commands above add `--read-only`, `--cap-drop ALL`
   and `--security-opt no-new-privileges` (in Compose: `read_only`,
-  `cap_drop`, `security_opt`). Waymark writes only to `/data` and needs no
+  `cap_drop`, `security_opt`). ForgeMap writes only to `/data` and needs no
   Linux capabilities. The demo also writes to `/tmp`: run it read-only
   with `--tmpfs /tmp` too.
 - **Tokens** come in as `-e` variables and are named in the file as
@@ -247,15 +247,15 @@ runs" shows each project's containers (see
 | Setting | How | Notes |
 |---|---|---|
 | none | | Nothing about containers is shown |
-| `docker.feed` | A host cron runs [`scripts/docker-feed.sh`](https://github.com/Will-Luck/waymark/blob/main/scripts/docker-feed.sh) every minute; mount its directory read-only at `/feed` | No Docker socket in the container. The safe default |
+| `docker.feed` | A host cron runs [`scripts/docker-feed.sh`](https://github.com/Will-Luck/forgemap/blob/main/scripts/docker-feed.sh) every minute; mount its directory read-only at `/feed` | No Docker socket in the container. The safe default |
 | `docker.host` | The Engine API: `tcp://socket-proxy:2375` or `unix:///var/run/docker.sock` | Prefer a socket proxy that allows only container listing. A mounted socket gives control of Docker even with `:ro`, and needs `--group-add` with the socket's group |
 
 ## Configure it further
 
-One YAML file, `/config/waymark.yml` (`WAYMARK_CONFIG` names another path),
+One YAML file, `/config/forgemap.yml` (`FORGEMAP_CONFIG` names another path),
 with `${VAR}` expansion so tokens stay in the environment. Every key, its
 default and an example are in [docs/configuration.md](Configuration-Reference);
-[waymark.example.yml](https://github.com/Will-Luck/waymark/blob/main/waymark.example.yml) is a complete file to copy.
+[forgemap.example.yml](https://github.com/Will-Luck/forgemap/blob/main/forgemap.example.yml) is a complete file to copy.
 
 | Section | What it sets |
 |---|---|

@@ -1,7 +1,7 @@
 # FAQ and Known Limits
 
-This page answers common questions and lists what Waymark does not do yet.
-Back to the [README](https://github.com/Will-Luck/waymark#readme).
+This page answers common questions and lists what ForgeMap does not do yet.
+Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 
 ## Questions
 
@@ -21,7 +21,7 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
 ## Things that trip people up
 
 - **Forks are left out.** A fork becomes a project only when the projects
-  file names it, or with `forges[].forks: true` (`WAYMARK_FORKS=true` in
+  file names it, or with `forges[].forks: true` (`FORGEMAP_FORKS=true` in
   the quick start).
 - **An empty page says why.** A forge that lists nothing the page can show
   names the reason in its source row, such as "No repos owned by acme: add
@@ -30,9 +30,9 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
   the token has the `read:organization` scope, and from the same list as a
   user when it does not.
 - **Label ideas** come from each repo's 10 newest open issues, the ones
-  Waymark already reads. On a busy repo an older labelled issue does not
+  ForgeMap already reads. On a busy repo an older labelled issue does not
   show.
-- **Quote the ideas marker** in YAML: `marker: "waymark-idea:"`. An
+- **Quote the ideas marker** in YAML: `marker: "forgemap-idea:"`. An
   unquoted value ending in `:` fails to load.
 - **`${VAR}` expands only in string fields.** `heatmap: ${H}` fails to load,
   and in flow style quote the value: `{token: "${T}"}`.
