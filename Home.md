@@ -24,6 +24,7 @@ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/waymark -demo
 | [Features](Features) | Project states, Needs you, how projects form, notes, ideas, plans, ship log, map |
 | [Configuration Reference](Configuration-Reference) | Every setting, its default and an example |
 | [FAQ and Known Limits](FAQ-and-Known-Limits) | Common questions and what it does not do yet |
+| [API](API) | Each read-only endpoint, its keys, `/healthz` for monitors, a dashboard example |
 
 Changes between versions are in the
 [CHANGELOG](https://github.com/Will-Luck/waymark/blob/main/CHANGELOG.md).
