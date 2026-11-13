@@ -10,7 +10,7 @@ optional except at least one forge.
 - [Environment variables](#environment-variables)
 - [Command-line flags](#command-line-flags)
 - [The config file](#the-config-file): [`site`](#site),
-  [`include_private`](#include_private), [`forges`](#forges),
+  [`include_private`](#include_private), [`refresh`](#refresh), [`forges`](#forges),
   [`projects`](#projects), [`ideas`](#ideas), [`needs_you`](#needs_you),
   [`notes`](#notes), [`plans`](#plans), [`docker`](#docker),
   [`probes`](#probes), [`listen` and `data_dir`](#listen-and-data_dir)
@@ -19,6 +19,7 @@ optional except at least one forge.
 - [Notes folders](#notes-folders)
 - [Plans and changelogs](#plans-and-changelogs)
 - [The Docker feed](#the-docker-feed)
+- [The activity feed](#the-activity-feed)
 
 A complete example is [`waymark.example.yml`](https://github.com/Will-Luck/waymark/blob/main/waymark.example.yml).
 
@@ -58,6 +59,8 @@ an empty string.
 | `WAYMARK_TITLE` | Page title, when the file has no `site.title` | `Waymark` |
 | `TZ` | Time zone, when the file has no `site.timezone` | `UTC` |
 | `WAYMARK_INCLUDE_PRIVATE` | `true` or `false`: show private repos, when the file has no `include_private` (the only way in the quick start) | `false` |
+| `WAYMARK_FORKS` | Quick start only: `true` or `false`, track forks too (a file sets `forges[].forks` per forge) | `false` |
+| `WAYMARK_REFRESH` | `true` or `false`: offer Refresh now and `POST /api/refresh`, when the file has no `refresh` | `true` |
 | `GITEA_URL` | Quick start only: your Gitea or Forgejo address | none |
 | `GITEA_TOKEN` | Quick start only: its read-only token | none |
 | `GITEA_OWNERS` | Quick start only: comma-separated users and orgs to track | the token user's own repos only |
@@ -77,10 +80,10 @@ With no config file, Waymark makes up to two forges from the environment:
   `github`, owners from `GITHUB_OWNERS`, heatmap on.
 
 Every other setting takes its default: no projects file, no ideas file, no
-notes, no Docker, homepages probed, private repos left out
-(`WAYMARK_INCLUDE_PRIVATE=true` shows them). Each tracked repo becomes a
-project; a repo with the same name on both forges is one project, with Gitea
-first.
+notes, no Docker, homepages probed, private repos and forks left out
+(`WAYMARK_INCLUDE_PRIVATE=true` and `WAYMARK_FORKS=true` show them). Each
+tracked repo becomes a project; a repo with the same name on both forges is
+one project, with Gitea first.
 
 ## Command-line flags
 
@@ -89,7 +92,7 @@ first.
 | `-listen <addr>` | Serve on this address; wins over `listen` and `WAYMARK_LISTEN` |
 | `-demo` | Serve an invented team from a built-in fake forge: no config, no network, every page says it is demo data |
 | `-dump <path>` | Collect once, write the assembled site JSON to the path and exit |
-| `-fixture <path>` | Serve a saved site JSON file (no sources are read) |
+| `-fixture <path>` | Serve a saved site JSON file (no sources are read); an edit to the file is served within a second and sent to open pages as a live update |
 | `-version` | Print `waymark <version>` and exit |
 
 At start the log says which config it read (`config: /config/waymark.yml`,
@@ -148,6 +151,30 @@ With `false`, a repo shows only once it is known to be public:
   projects file says about it.
 - The heatmap counts all of the token user's activity, private repos
   included: a number per day, with no repo names.
+- When every repo a forge lists is private, its source row says "Private
+  repos are hidden (include_private is off)". That tells anyone who can see
+  the page that private repos exist, with no names and no count (the log
+  has the count).
+
+### refresh
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `refresh` | bool | `true` (or `WAYMARK_REFRESH`) | `true` offers **Refresh now** in the command palette and answers `POST /api/refresh` (a forge's push webhook can call it). `false` takes Refresh now out of the palette, and `POST /api/refresh` answers 404 |
+
+A refresh is an early run of the usual reads, at most one a minute: every
+forge is listed again and the projects and ideas files are read again, and a
+repo's detail is read only where its list entry changed or its last read
+failed, on every forge type. Mirrors read in the last 5 minutes, and the
+heatmap, the filed-idea search, the F-Droid indexes and the probes read in the
+last 2 minutes, wait for their own turn; a forge whose rate limit is spent is
+asked nothing. So on a world where nothing changed a refresh costs one repo
+list per forge.
+
+`POST /api/refresh` answers 202 with `{"ok": true, "queued": true}`, or, when
+one was queued less than a minute ago, 200 with `{"ok": true, "queued": false,
+"last_at": "...", "next_at": "..."}` (RFC 3339 times): the last was queued at
+`last_at`, and the next can start at `next_at`.
 
 ### forges
 
@@ -160,9 +187,10 @@ release).
 | `forges[].id` | string | required | Your name for the forge. The projects file uses it as a repo key (`- gitea: acme/tool`), and it names the forge's source status. Unique, and not one of `registry`, `heatmap`, `ideas`, `docker`, `probes`, `notes`, `fdroid` |
 | `forges[].type` | string | required | `gitea`, `forgejo` (the same API) or `github`. The page names the forge by it (Gitea, Forgejo, GitHub), or Codeberg for one on `codeberg.org` |
 | `forges[].url` | string | required for `gitea`; `https://api.github.com` for `github` | Gitea or Forgejo: the site address, such as `https://git.example.com` (Waymark adds `/api/v1`, so leave it off). GitHub: the API root. An `http://` or `https://` address with no user name or password (the token goes in `token`). GitHub Enterprise Server is not supported yet: Waymark sends GraphQL to `<url>/graphql`, which it serves elsewhere |
-| `forges[].token` | string | none | A read-only token (see [Tokens and scopes](Installation#tokens-and-scopes)). **Gitea and Forgejo** need one: without it their API answers 401 and the forge's source shows as failing. **GitHub** runs without one but lists nothing: only repos the projects file names are read, and only lightly (the repo, its open issues and its latest release; 60 requests an hour). Its source stays OK, and says why when that leaves `owners` unlisted or nothing to read. A `${VAR}` here that is empty or not set is warned of at start |
-| `forges[].owners` | list of strings | `[]` | The users and orgs whose repos are tracked; each repo becomes a project unless the projects file claims or hides it. Empty means the token user's own repos only, on every forge type: not repos the user collaborates on, and not its organisations' repos. List an org or another user to track theirs (and list yourself too, to keep your own). An owner with no repos the token can see is logged once. A repo the projects file names is read even when its owner is not listed |
+| `forges[].token` | string | none | A read-only token (see [Tokens and scopes](Installation#tokens-and-scopes)). **Gitea and Forgejo** need one: without it their API answers 401 and the forge's source shows as failing. **GitHub** runs without one but lists nothing: only repos the projects file names are read, and only lightly (the repo, its open issues when it has some, and its latest release; 60 requests an hour). Its source stays OK, and says why when that leaves `owners` unlisted or nothing to read. A `${VAR}` here that is empty or not set is warned of at start |
+| `forges[].owners` | list of strings | `[]` | The users and orgs whose repos are tracked; each repo becomes a project unless the projects file claims or hides it. Empty means the token user's own repos only, on every forge type: not repos the user collaborates on, and not its organisations' repos. List an org or another user to track theirs (and list yourself too, to keep your own); Gitea and Forgejo read each owner's own list, as GitHub does, so this is any user or org, not only one the token user belongs to (an org is read from its own list when the token has the read:organization scope, and from the same list as a user when it does not). An owner with no repos the token can see, or no such owner, is logged once. A Gitea or Forgejo list longer than 40 pages (2,000 repos) stops there, and the forge's status says so. A repo the projects file names is read even when its owner is not listed |
 | `forges[].heatmap` | bool | `true` | Add the token user's contribution days to the ship log's year of commits: Gitea's heatmap, or GitHub's contribution calendar (needs a token). It counts all of that user's activity, private repos included, whatever `include_private` says: a number per day, no repo names. Turn it off for a forge that mirrors another, or mirrored commits count twice |
+| `forges[].forks` | bool | `false` | Track repos that are forks. Off, a fork is tracked only when the projects file names it in a project's `repos:`, so forks made to send one change do not fill the page |
 
 ```yaml
 forges:
@@ -178,22 +206,51 @@ forges:
     heatmap: false
 ```
 
-What a forge reads: the repo list every minute. For each primary repo: its
-tags, releases, open issues and PRs (with assignees and review requests),
-commits from the last 84 days and Actions runs, again when the repo changes
-and at least every 30 minutes; its `CHANGELOG.md` and plan files when the
-repo changes and at least every 6 hours. A mirror gets three reads every 30
-minutes: the repo, its open issues and its latest release (and, when a rate
-limit stopped those reads, again within a minute of the limit's end).
+What a forge reads:
 
-A refresh (Refresh in the page's command palette, or `POST /api/refresh`) lists every forge
-again; a Gitea or Forgejo forge then reads every primary's detail again,
-and a GitHub forge only the repos whose list entry changed or whose last
-read failed. A forge that answers that its rate limit is spent (GitHub) is
-asked nothing until the reset it names, at most an hour. Its status, and
-the row of any other read the limit stops (the heatmap, the filed-idea
-search, a projects or ideas file in a repo on it), names the time after
-which it will be asked again.
+- **The repo list**, every minute. Each forge is listed and read on a minute
+  of its own, a few seconds apart from the others, so a forge that hangs
+  holds up only itself.
+- **A primary repo's detail**: its tags, releases, open issues and PRs (with
+  assignees and review requests), commits from the last 84 days and Actions
+  runs, when the repo changes and at least every 30 minutes. With a GitHub
+  token, a repo whose only news is a run in progress has only its runs read
+  each minute, and its whole detail once the run ends.
+- **A primary repo's files**: its `CHANGELOG.md` and plan files, when the
+  repo changes and at least every 6 hours.
+- **A mirror**: two or three reads every 30 minutes: the repo, its open
+  issues (only when it has some) and its latest release.
+
+An unchanged repo comes due on a minute of its own in the last quarter of
+each span, so a forge is never asked for every repo at once.
+
+When a read fails: one that fails fast (HTTP 502, 503 or 504, or a refused
+or dropped connection) is tried twice more, after about 1 and 3 seconds.
+When a read times out, or still fails fast after those tries, the reads
+already under way end (at most four at once) and the forge's other repos
+wait for the next pass with their last good data. Its status says it is
+not answering and how many repos were not read; when other reads of that
+pass answered, it names the repo that failed instead. A repo whose last
+read failed is read after the others, so one failing repo does not hold
+them up. A mirror read that a rate limit stopped is tried again within a
+minute of the limit's end; one that failed for a reason that passes (a
+timeout, a dropped connection or a 5xx answer) after 1, 2, 4 and up to 30
+minutes, but not after a 4xx answer such as a repo that is not there.
+
+Without a token every GitHub read counts against the 60 an hour GitHub
+allows your address, even an unchanged (304) answer, and other programs on
+that address share them. When an answer says none are left, Waymark asks
+nothing more until the reset it names. A fine-grained token with read-only
+access to public repositories makes unchanged answers free and allows 5,000
+an hour; with a token the forge also lists its `owners` (the token user's
+own repos when `owners` is empty).
+
+A [refresh](#refresh) lists every forge again and reads a repo's detail only
+where its list entry changed or its last read failed. A forge that answers
+that its rate limit is spent (GitHub) is asked nothing until the reset it
+names, at most an hour. Its status, and the row of any other read the limit
+stops (the heatmap, the filed-idea search, a projects or ideas file in a
+repo on it), names the time after which it will be asked again.
 
 ### projects
 
@@ -320,9 +377,11 @@ projects file's `urls:` probes are yours and are requested as given.
 
 A probe is one GET every 2 minutes with a 5-second limit. A 2xx or 3xx answer
 (redirects are not followed), 401 or 403 counts as up. A probe counts as down
-after 2 failed checks in a row; one failed check shows as "Failed once,
-checking again" and raises nothing. Uptime and the 24-hour bar count every
-check.
+after 2 failed checks in a row, at most 5 minutes apart; after a longer gap
+(a long restart, a sleeping host) the next failed check counts as the first
+again, unless the probe had already counted as down. One failed check shows
+as "Failed once, checking again" and raises nothing. Uptime and the 24-hour
+bar count every check.
 
 ### listen and data_dir
 
@@ -389,11 +448,11 @@ projects:
 | `projects[].runs_on` | string | Where it runs, in words, for "Where it runs" |
 | `projects[].repos` | list | One-key entries, `- <forge id>: owner/name`. The first is the primary (tags, releases, CI, changelog, plans); a repo on another forge is a mirror; more repos on the primary's forge are read in full too |
 | `projects[].containers` | list of strings | Container names for this project, instead of matching by slug or label. A name Docker does not know shows as missing |
-| `projects[].fdroid.index` | string | URL of an F-Droid repo's `index-v1.json` |
+| `projects[].fdroid.index` | string | URL of an F-Droid repo's `index-v1.json`, the main repo's included (`https://f-droid.org/repo/index-v1.json`, about 75 MB). Read every 10 minutes and streamed, keeping only the packages the projects file names (at most 256 MiB is read). A read has 2 minutes, a server that has not begun to answer after 20 seconds fails, and an unchanged index (a 304 answer) is not downloaded again. A package named later is read as soon as the projects file is read again |
 | `projects[].fdroid.package` | string | The app's package id in that index. Its published version is the running version for the Deploy rule |
 | `projects[].urls[].label` | string | The link's name, such as `Live` |
 | `projects[].urls[].url` | string | The link |
-| `projects[].urls[].probe` | string | A URL to probe every 2 minutes. A probe down for 2 checks in a row raises **Fix** and an up one makes the project Live. Leave it out for a link only |
+| `projects[].urls[].probe` | string | A URL to probe every 2 minutes. A probe down for 2 checks in a row (at most 5 minutes apart) raises **Fix** and an up one makes the project Live. Leave it out for a link only |
 | `projects[].notes` | list of strings | Note file names for this project (both notes types); a listed file that is missing is reported |
 | `projects[].relations[].to` | string | Another project's slug |
 | `projects[].relations[].kind` | string | `depends-on`, `client-of`, `fork-of`, `deploys`, `sibling`, `monitors`, `supersedes`, or any word (shown with dashes as spaces). Shown on both projects and drawn on the map |
@@ -538,3 +597,25 @@ prefer a socket proxy that allows only container listing (for example
 `CONTAINERS=1` on a docker-socket-proxy). Mounting the socket itself also
 needs its group: `--group-add $(stat -c %g /var/run/docker.sock)`, because
 Waymark runs as uid 1000.
+
+## The activity feed
+
+`/feed.atom` is an Atom feed of the changes the overview shows: the newest
+100 of the last 14 days, newest first. Each entry is one change (a release,
+a deploy, a CI run, a change of state, new commits and the rest), titled in
+the page's words and linked to its project's page. It shows nothing the
+page does not: no private repo the page leaves out, and no note changes
+without a notes source. Every page names it in its head, so a feed reader
+finds it from the site's address.
+
+| Query | Keeps |
+|---|---|
+| `?kind=release,ci` | Only these kinds, from `release`, `deploy`, `container`, `ci`, `commits`, `issues`, `probe`, `note` and `tier` |
+| `?project=<slug>` | Only one project's changes |
+
+The two can be used together. An unknown kind or project gives an empty
+feed. Links use the address the feed was read at, so a proxy in front must
+pass the original `Host` header (for nginx, `proxy_set_header Host $host`;
+its default sends the upstream's address and every link would point
+there). A proxy that ends TLS should also send `X-Forwarded-Proto: https`
+so the links start with `https`.

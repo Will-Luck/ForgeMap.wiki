@@ -29,8 +29,16 @@ data. All of it:
 
 ## Anyone can ask for a refresh
 
-Anyone who can reach it can also ask for a refresh (at most one every 20
-seconds), which only reads again (on GitHub, only what changed).
+Anyone who can reach it can also ask for a refresh, with **Refresh now** or
+`POST /api/refresh`. Waymark starts at most one a minute; a request inside
+that minute starts nothing and says when the next can start. A refresh
+only reads again, and only what changed or failed: every forge's repo list
+and the projects and ideas files, and a repo's detail where its list moved
+or its last read failed, on every forge (see [API](API#refresh)).
+
+`refresh: false` in the config file (or `WAYMARK_REFRESH=false`) turns
+refreshes off: the palette has no Refresh now, and `POST /api/refresh`
+answers 404.
 
 `POST /api/refresh` refuses a request that another site makes the browser
 send (`Sec-Fetch-Site` of `cross-site` or `same-site`).

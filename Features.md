@@ -178,7 +178,8 @@ Press **Ctrl K** (Cmd K on a Mac) or **/** to search projects, ideas, open
 issues and commands. Letters match in order, so a few are enough.
 
 The commands: Overview, Ideas (when there are ideas), Ship log, Map,
-**Toggle theme**, **Refresh now** and **Surprise me**.
+**Toggle theme**, **Refresh now** (unless `refresh: false` turns it off) and
+**Surprise me**.
 
 ## Live updates
 

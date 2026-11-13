@@ -12,11 +12,23 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
   in this version.
 - **Does it need JavaScript?** No. Every page reads the same without it;
   the scripts only add to it. The project board's filters and the ideas'
-  kind and size filters work without it. Search, the theme button, Surprise
-  me and live updates need it.
+  kind, size and issue filters work without it. Search, the theme button,
+  Surprise me, the ideas' project filter and live updates need it.
+- **Does F-Droid's main repo work?** Yes. Its index (about 75 MB) is
+  streamed and only the packages the projects file names are kept. See
+  [`fdroid`](Configuration-Reference#the-projects-file).
 
 ## Things that trip people up
 
+- **Forks are left out.** A fork becomes a project only when the projects
+  file names it, or with `forges[].forks: true` (`WAYMARK_FORKS=true` in
+  the quick start).
+- **An empty page says why.** A forge that lists nothing the page can show
+  names the reason in its source row, such as "No repos owned by acme: add
+  your orgs to owners" or "Forks are left out (forks is off)".
+- **An org in `owners` on Gitea or Forgejo** is read from its own list when
+  the token has the `read:organization` scope, and from the same list as a
+  user when it does not.
 - **Label ideas** come from each repo's 10 newest open issues, the ones
   Waymark already reads. On a busy repo an older labelled issue does not
   show.
@@ -32,10 +44,6 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
 
 ## Known limits
 
-- **One slow forge** delays the others' refresh: they are read in one cycle,
-  though each call is bounded by its timeout.
-- **Forks** of other people's repos become projects; hide them with
-  `hide_repos` in a projects file.
 - **Homepage probes** do not refuse NAT64, benchmarking or other reserved
   ranges; they report only up or down and the latency.
 - **A forge that has not listed its repos** (a wrong token, or offline)
