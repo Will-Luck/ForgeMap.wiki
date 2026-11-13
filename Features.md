@@ -35,7 +35,7 @@ order.
 |---|---|
 | **Active** | Commits in the last 3 weeks |
 | **Live** | Running and answering, no recent commits |
-| **On hold** | Parked or frozen on purpose (shown as **Parked** or **Frozen**) |
+| **On hold** | Parked or frozen on purpose. The badge says **On hold** for both; its icon is a pause when parked and a snowflake when frozen, and the project page says which |
 | **Quiet** | Some commits in the last 4 months, nothing running |
 | **Dormant** | No commits for 4 months or more |
 | **Archived** | Retired or archived |
@@ -146,7 +146,9 @@ Most people want `markdown` or `none`. Settings:
   page answers 404.
 
 On the page, filter by kind and size, pick a project, or press **Surprise
-me** for a random idea. Settings: [`ideas`](Configuration-Reference#ideas).
+me** for a random idea. With an ideas file, the **Issue** filter shows
+**Filed** (every idea that has an issue, ideas from labelled issues
+included) or **Not filed**. Settings: [`ideas`](Configuration-Reference#ideas).
 
 ## Plans and changelogs
 
