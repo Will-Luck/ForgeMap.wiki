@@ -40,3 +40,7 @@ Back to the [README](https://github.com/Will-Luck/waymark#readme).
   ranges; they report only up or down and the latency.
 - **A forge that has not listed its repos** (a wrong token, or offline)
   holds back new events for up to 10 minutes after start.
+- **An outage is dated from its first failed check** (or the stop), up to
+  2 minutes before it is confirmed. A viewer whose last visit fell in that
+  gap does not see it under "Since you last looked"; it is still in Needs
+  you and the activity feed.

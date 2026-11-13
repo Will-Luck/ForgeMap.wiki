@@ -52,9 +52,12 @@ folded.
 - **Needs you:** up to 8 cards, the rest behind "Show N more". See
   [Needs you](#needs-you).
 - **Since you last looked:** what changed in the last 7 days, grouped by
-  project. With JavaScript it shows what is new since this viewer's last
-  visit, up to 14 days back (a return within 30 minutes is the same visit;
-  at most 12 show, then "Show all").
+  project. A run of the same change folds into one row ("9 new commits").
+  Each project shows at most 3 rows (the rest under "N more") and the block
+  at most 12, every project's first row before any project's second. With
+  JavaScript it shows what is new since this viewer's last visit, up to 14
+  days back, folded and capped the same way (a return within 30 minutes is
+  the same visit).
 - **All projects:** category filters, then one section per state. Each card
   shows up to 5 chips (such as running version, CI, issues and PRs) and a
   12-week commit sparkline.
@@ -74,7 +77,7 @@ These rules feed the overview's **Needs you** list, and each project's
 
 | Verb | When |
 |---|---|
-| **Fix** | A project's main container is stopped, or one the projects file names is missing; a `urls:` probe from the projects file is down |
+| **Fix** | A project's main container has been stopped for 2 minutes, or one the projects file names has been missing for 2 minutes; a `urls:` probe from the projects file failed 2 checks in a row |
 | **Deploy** | The running container's version (or the F-Droid build's) is older than the newest version tag |
 | **Review** | An open PR, not a draft, with no update for 2 days; a PR that asks for your review (`needs_you.review_requests`) |
 | **Confirm** | A project on hold has commits since the hold began: still parked? |
@@ -183,3 +186,6 @@ The commands: Overview, Ideas (when there are ideas), Ship log, Map,
   short message names each new event.
 - **Header status:** it says **Live**, which source is failing, or
   Reconnecting. Click it to see every source and its age.
+- **Restarts:** after a deploy or a restart the page reconnects on its own.
+  After 2 minutes without the server the header says **Offline, retrying**
+  and the sources list offers a Reload link.
