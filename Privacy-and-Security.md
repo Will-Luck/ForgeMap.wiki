@@ -3,12 +3,20 @@
 This page lists everything ForgeMap shows to anyone who can reach it, and how
 to keep it private. Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 
-## There is no login
+## Who can see the page
 
-**There is no login.** Anyone who can reach the page sees everything it
-shows. The JSON API (`/api/site.json`, `/api/p/...`, `/api/search.json`,
-`/api/live.json`), the live stream (`/events`) and `/healthz` serve the same
-data. All of it:
+- **Set up in the browser**, ForgeMap has one account. With **Sign in to
+  view** on (the default), only you, signed in, see the page, the JSON API,
+  the live stream and the feed; a [feed key](API#the-feed-key) opens the
+  feed, the JSON API and the refresh for feed readers and scripts, and
+  `/healthz` says only whether all is well. With it off, anyone who can
+  reach the page sees what it shows. **Settings** always needs sign-in.
+- **With a config file or the quick-start variables there is no sign-in.**
+  Anyone who can reach the page sees everything it shows. The JSON API
+  (`/api/site.json`, `/api/p/...`, `/api/search.json`, `/api/live.json`),
+  the live stream (`/events`) and `/healthz` serve the same data.
+
+Everything the page shows, to whoever may view it:
 
 | What | What anyone can see |
 |---|---|
@@ -27,10 +35,11 @@ data. All of it:
 | **Events** | Events for 14 days (releases, deploys, containers, CI, commits, issues, probes, notes and state changes). |
 | **Source errors** | Source errors, which can name file paths, hosts and the repos the projects file names. |
 
-## Anyone can ask for a refresh
+## Who can ask for a refresh
 
-Anyone who can reach it can also ask for a refresh, with **Refresh now** or
-`POST /api/refresh`. ForgeMap starts at most one a minute; a request inside
+Whoever may view the page can also ask for a refresh, with **Refresh now** or
+`POST /api/refresh`: anyone who can reach it, or, while sign-in to view is
+on, only a request with the session or the feed key. ForgeMap starts at most one a minute; a request inside
 that minute starts nothing and says when the next can start. A refresh
 only reads again, and only what changed or failed: every forge's repo list
 and the projects and ideas files, and a repo's detail where its list moved
@@ -45,8 +54,10 @@ send (`Sec-Fetch-Site` of `cross-site` or `same-site`).
 
 ## Keep it private
 
-Put it behind a reverse proxy that asks for a login (basic auth, or an
-OAuth or forward-auth proxy), or keep it on your LAN or VPN. Publish the
+Set it up in the browser and leave **Sign in to view** on. With a config
+file or the quick-start variables, put it behind a reverse proxy that asks
+for a login (basic auth, or an OAuth or forward-auth proxy), or keep it on
+your LAN or VPN. Publish the
 port on loopback (`-p 127.0.0.1:8080:8080`) unless something in front of it
 guards it. [Behind a login](Installation#behind-a-login) has a Caddy example.
 
@@ -61,7 +72,10 @@ unknown stays hidden.
 
 To show private repos, set `include_private: true` (or
 `FORGEMAP_INCLUDE_PRIVATE=true` without a file): then everything above shows
-for them too, to anyone who can reach the page, so only behind a login.
+for them too, to anyone who can reach the page, so only while sign-in is on
+(or behind a login, for a config file). Set up in the browser, **Show
+private repos** works only while **Sign in to view** is on, and turning
+sign-in off turns it off.
 
 A GitHub forge **without a token** cannot tell that a repo the projects file
 names is private (GitHub answers 404 to anonymous reads), so such a project
@@ -75,6 +89,13 @@ More detail: [`include_private`](Configuration-Reference#include_private).
 **Tokens need only read access** (see
 [the scopes](Installation#tokens-and-scopes)), and are never shown: not in
 pages, logs, errors or `/api/site.json`. Every forge call is a read.
+
+Set up in the browser, the tokens you paste sit in `settings.json` in the
+data volume **in plain text**, beside the password hash, the signing secrets
+and the feed key. The file is mode 0600; treat a copy of the volume as a
+secret. A token is tested before it is saved, and a saved token is only
+ever sent to the address it was saved with. Forge requests then ignore
+`HTTP_PROXY` and `HTTPS_PROXY` and follow no redirect.
 
 ## Homepage probes
 
@@ -92,8 +113,12 @@ More detail: [`probes`](Configuration-Reference#probes).
 
 ## In the visitor's browser
 
-- **One cookie:** when a visitor picks a theme, the page sets one cookie,
+- **Cookies:** when a visitor picks a theme, the page sets the cookie
   `theme` (for one year), so the server renders the theme the visitor chose.
+  On an install set up in the browser, signing in also sets a session cookie
+  (until the browser closes, or 30 days with **Keep me signed in**) and a
+  device cookie (one year), which lets that browser sign in while others'
+  wrong guesses are being slowed down.
   The page also keeps `theme`, `lastVisit` and `lastVisitBaseline` in the
   visitor's localStorage.
 - **Nothing from other sites:** every response carries a

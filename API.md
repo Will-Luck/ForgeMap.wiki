@@ -2,15 +2,18 @@
 
 ForgeMap serves what its pages show as JSON, a live stream and an Atom feed,
 for dashboards, uptime monitors and feed readers. Every endpoint only reads,
-and none needs a token. Back to the
+and none needs a forge token. Back to the
 [README](https://github.com/Will-Luck/forgemap#readme).
 
-> **There is no login here either.** Anyone who can reach the page can read
-> all of this. See [Privacy](Privacy-and-Security).
+> **Who can read it is who can see the page.** With a config file or the
+> quick-start variables, anyone who can reach the page can read all of this.
+> Set up in the browser with **Sign in to view** on, it needs the session or
+> the [feed key](#the-feed-key). See [Privacy](Privacy-and-Security).
 
 ## Contents
 
 - [Endpoints](#endpoints)
+- [The feed key](#the-feed-key)
 - [Stability](#stability)
 - [Site JSON](#site-json)
 - [Live state](#live-state)
@@ -36,6 +39,23 @@ and none needs a token. Back to the
   are RFC 3339.
 - **`/api/search.json`** feeds the page's search box. It is not part of the
   API and can change in any release.
+
+## The feed key
+
+On an install set up in the browser with **Sign in to view** on, a feed
+reader, a script or a webhook cannot type a password: it sends the feed key
+instead. The key is `fm_` and 32 characters, shown once in **Settings**,
+**Access**, when **Make a new key** makes it (which also stops the old one).
+It works three ways:
+
+- **In the address:** `/feed.atom?key=fm_...`.
+- **As a Bearer token:** `Authorization: Bearer fm_...`.
+- **As a Basic password,** with any user name:
+  `https://reader:fm_...@status.example.com/feed.atom`.
+
+It opens `/feed.atom`, the `/api/*.json` endpoints and `POST /api/refresh`,
+and nothing else: the pages and Settings still need you signed in. With
+sign-in to view off, or with a config file, none of this needs a key.
 
 ## Stability
 
@@ -132,6 +152,9 @@ its link the project's page.
 - **An unknown kind or project** gives an empty feed, not an error.
 - **The same privacy as the page:** a repo the page hides is not in the
   feed, and note changes are in it only with a notes source.
+- **While sign-in to view is on** the feed needs the
+  [feed key](#the-feed-key): give a feed reader
+  `/feed.atom?key=fm_...`, or the key as a Bearer token or Basic password.
 - **Links** use the address the feed was read at. A proxy in front must
   pass the original `Host` header (for nginx, `proxy_set_header Host
   $host`), and one that ends TLS should send `X-Forwarded-Proto: https`, or
@@ -170,7 +193,10 @@ waiting for the next list (ForgeMap lists every forge once a minute anyway).
 In Gitea or Forgejo: the repo's or the org's **Settings**, **Webhooks**, a
 **Gitea** webhook to `https://status.example.com/api/refresh`, method
 `POST`, for push events. The forge must reach ForgeMap: behind a login, let
-the forge's address through to `/api/refresh`, or skip the webhook.
+the forge's address through to `/api/refresh`, or skip the webhook. Set up
+in the browser with sign-in to view on, give the webhook the
+[feed key](#the-feed-key): `https://status.example.com/api/refresh?key=fm_...`,
+or the key as a Bearer token or Basic password.
 
 ## Dashboards
 
@@ -202,3 +228,6 @@ count and the Needs you count:
   it is large on a big site, and ForgeMap reads the forges once a minute.
 - **Behind a login:** point the widget at ForgeMap's own port from the
   dashboard's network, not through the login proxy.
+- **With sign-in to view on** (set up in the browser), add the
+  [feed key](#the-feed-key) to the widget's `url` as `?key=fm_...`, or send
+  it as a Bearer token in the widget's headers.

@@ -127,7 +127,7 @@ site:
 | `include_private` | bool | `false` (or `FORGEMAP_INCLUDE_PRIVATE`) | `false` drops private repos everywhere: projects, needs-you, ideas, events, the ship log and the map. `true` shows them like any other repo |
 
 The page has no login, so private repos are off unless you turn them on.
-With `true`, everything the [privacy list](Privacy-and-Security#there-is-no-login)
+With `true`, everything the [privacy list](Privacy-and-Security#who-can-see-the-page)
 names shows for private repos too (names, issue titles, commit messages),
 to anyone who can reach the page: put a login in front of it first.
 

@@ -1,16 +1,18 @@
 # Installation
 
-This page covers every way to run ForgeMap: the demo, GitHub, Gitea or
-Forgejo, both, the tokens it needs and the Docker details. Back to the
+This page covers every way to run ForgeMap: the demo, set up in the browser,
+GitHub, Gitea or Forgejo, both, the tokens it needs and the Docker details. Back to the
 [README](https://github.com/Will-Luck/forgemap#readme).
 
-> **There is no login.** Read [Privacy](Privacy-and-Security) first. Publish the port
-> on loopback (`-p 127.0.0.1:8080:8080`) unless something in front of it
-> guards it.
+> **Only an install set up in the browser has a sign-in.** Read
+> [Privacy](Privacy-and-Security) first. Publish the port on loopback
+> (`-p 127.0.0.1:8080:8080`) until setup is finished, and, with a config file
+> or the quick-start variables, unless something in front of it guards it.
 
 ## Contents
 
 - [Try the demo](#try-the-demo)
+- [Set it up in the browser](#set-it-up-in-the-browser)
 - [GitHub only](#github-only)
 - [Gitea or Forgejo only](#gitea-or-forgejo-only)
 - [Both forges](#both-forges)
@@ -31,6 +33,42 @@ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/will-luck/forgemap -demo
 ```
 
 Open http://127.0.0.1:8080. Every page says it is demo data.
+
+## Set it up in the browser
+
+No token or config in the command: ForgeMap asks for them in the browser.
+
+```bash
+docker run -d --name forgemap --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8080:8080 \
+  -v forgemap-data:/data \
+  ghcr.io/will-luck/forgemap:latest
+docker logs forgemap
+```
+
+- **The setup code:** the log has the line `setup: open the page and type
+  this code to make your account: <code>`. Open http://127.0.0.1:8080, type
+  it, make your account, connect your forges (each token is tested before
+  it is saved) and choose who can see the page.
+- **When it applies:** no config file, none of `GITEA_URL`, `GITEA_TOKEN`,
+  `GITHUB_TOKEN` or `GITHUB_OWNERS`, and a new data volume. A volume ForgeMap
+  has used before, with no settings in it, stops the start as before.
+- **Settings** changes everything later, without a restart.
+- **Forgot the password?** `docker exec forgemap forgemap -reset-password`
+  prints a new one and signs every browser out.
+
+Four things to know before you open it up:
+
+- **Set it up before you publish the port** anywhere but `127.0.0.1`: until
+  the account exists, whoever has the setup code can make it.
+- **Behind a reverse proxy**, the proxy must pass the browser's `Host` (or
+  set `X-Forwarded-Host`) and set `X-Forwarded-Proto`, or every form is
+  refused as sent from another site.
+- **Plain HTTP sends the password across the network in clear.** Use HTTPS
+  in front, or keep the page on your LAN or VPN.
+- **Give it a host name of its own** when one address serves other apps:
+  cookies are shared across the ports of one host name.
 
 ## GitHub only
 
@@ -142,18 +180,20 @@ volumes:
 docker compose up -d
 ```
 
-- **Only on `127.0.0.1`:** there is no login, so put one in front before
-  you open it up ([Behind a login](#behind-a-login)).
+- **Only on `127.0.0.1`:** a config file has no sign-in, so put a login in
+  front before you open it up ([Behind a login](#behind-a-login)).
 - **No healthcheck:** the image has none on purpose. `GET /healthz`
   answers with each source's state if you want one ([API](API)).
 - **No config file?** Drop the `./config` line and set the variables of
   [GitHub only](#github-only) or [Gitea or Forgejo only](#gitea-or-forgejo-only)
-  under `environment:`.
+  under `environment:`, or set none and
+  [set it up in the browser](#set-it-up-in-the-browser).
 
 ## Behind a login
 
-ForgeMap has no login of its own. Put a reverse proxy in front that asks for
-one. With [Caddy](https://caddyserver.com):
+For a config file or quick-start install, which has no sign-in of its own.
+(Set up in the browser, ForgeMap signs you in itself.) Put a reverse proxy in
+front that asks for a login. With [Caddy](https://caddyserver.com):
 
 ```caddy
 status.example.com {
@@ -219,13 +259,30 @@ What needs a GitHub token:
 - **A spent limit** is named in the forge's status with the time it resets,
   and the forge is asked nothing until then.
 
+### Self-signed certificates
+
+A forge whose certificate is signed by your own CA fails with "a certificate
+ForgeMap does not trust". Mount the CA file and point `SSL_CERT_FILE` at it:
+
+```bash
+  -v "$PWD/certs/forge-ca.pem:/certs/forge-ca.pem:ro" \
+  -e SSL_CERT_FILE=/certs/forge-ca.pem \
+```
+
+`SSL_CERT_FILE` replaces the image's own list of public roots, so when the
+same install also reads GitHub, make the file the public roots with your CA
+added.
+
 ## Docker
 
 - **Image:** Alpine, runs as uid 1000, listens on `8080`, no `HEALTHCHECK`
   (`GET /healthz` answers with each source's state if you want one).
 - **`/data`** is a volume: `state.json` (events for 90 days, probe history)
-  and the last good projects and ideas files. Use a named volume, or a
-  directory uid 1000 can write.
+  and the last good projects and ideas files. Set up in the browser, it also
+  holds `settings.json` (mode 0600): the forge tokens in plain text, the
+  password hash, the signing secrets and the feed key, so treat a copy of
+  the volume as a secret. Use a named volume, or a directory uid 1000 can
+  write.
 - **`/config`** is where `forgemap.yml` is read from. Bind-mount the
   directory, read-only.
 - **Locked down:** the commands above add `--read-only`, `--cap-drop ALL`
