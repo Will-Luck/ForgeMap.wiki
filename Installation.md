@@ -53,8 +53,9 @@ docker logs forgemap
   http://127.0.0.1:8080, make your account, connect your forges (each token
   is tested before it is saved) and choose who can see the page. When the 5
   minutes are up with no account, the page says so, and
-  `docker restart forgemap` opens it again. If the page asks you to sign in
-  before you have made an account, someone else made it first: stop
+  `docker restart forgemap` opens it again. If a new install shows anything
+  but setup before you have made an account (it asks you to sign in, or
+  shows a page), someone else made it first: stop
   ForgeMap, empty the data volume and start again. The password reset below
   alone does not undo it, because it keeps the feed key and the saved
   settings: after it, press **Make a new key** in Settings and check each
