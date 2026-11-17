@@ -3,12 +3,14 @@
 > The master copy of this page lives in the repo at [docs/configuration.md](https://github.com/Will-Luck/forgemap/blob/main/docs/configuration.md); a test there fails when a setting has no entry.
 
 ForgeMap reads one YAML file. With no file it runs from environment variables
-alone (the [quick start](#environment-only-quick-start)). Everything here is
+alone (the [quick start](#environment-only-quick-start)), and with neither it
+is [set up in the browser](#set-up-in-the-browser). Everything here is
 optional except at least one forge.
 
 - [Where the config comes from](#where-the-config-comes-from)
 - [Environment variables](#environment-variables)
 - [Command-line flags](#command-line-flags)
+- [Set up in the browser](#set-up-in-the-browser)
 - [The config file](#the-config-file): [`site`](#site),
   [`include_private`](#include_private), [`refresh`](#refresh), [`forges`](#forges),
   [`projects`](#projects), [`ideas`](#ideas), [`needs_you`](#needs_you),
@@ -28,11 +30,14 @@ A complete example is [`forgemap.example.yml`](https://github.com/Will-Luck/forg
 1. The file named by `FORGEMAP_CONFIG`, if it is set.
 2. Otherwise `/config/forgemap.yml`, if it exists. In Docker, bind-mount a
    directory there read-only: `-v "$PWD/config:/config:ro"`.
-3. Otherwise no file: the [environment-only quick
+3. Otherwise, when `GITEA_URL`, `GITEA_TOKEN`, `GITHUB_TOKEN` or
+   `GITHUB_OWNERS` is set, the [environment-only quick
    start](#environment-only-quick-start).
+4. Otherwise [settings made in the browser](#set-up-in-the-browser), kept in
+   `data_dir`.
 
-An unknown key is an error that names the key, and ForgeMap does not start
-until the config is valid. Errors never repeat a token.
+A config file or the quick start does not start until the config is valid.
+An unknown key is an error that names the key. Errors never repeat a token.
 
 ### `${VAR}` expansion
 
@@ -94,10 +99,96 @@ one project, with Gitea first.
 | `-dump <path>` | Collect once, write the assembled site JSON to the path and exit |
 | `-fixture <path>` | Serve a saved site JSON file (no sources are read); an edit to the file is served within a second and sent to open pages as a live update |
 | `-version` | Print `forgemap <version>` and exit |
+| `-reset-password` | Set up in the browser only: a new random password for the account; every browser is signed out; prints the password and a one-time sign-in link (it works once, for 15 minutes) and exits |
 
 At start the log says which config it read (`config: /config/forgemap.yml`,
-or `config: environment only`), and warns of a token whose `${VAR}` is
+`config: environment only`, or `config: settings in /data (set up in the
+browser)`), and warns of a token whose `${VAR}` is
 empty or not set; it never prints a value.
+
+## Set up in the browser
+
+With no config file and none of the four quick-start forge variables, a new
+install is set up in the browser instead.
+
+- **When it applies:** the data dir is new. None of `settings.json`, or of
+  `state.json`, `projects.cache.yaml` and `ideas.cache.json`, or a file
+  whose name starts with one of those three (a left-over copy), is in it. A
+  data dir already in use with no `settings.json` (a config mount gone
+  missing, say) stops the start as before, and the log adds how to set up
+  in the browser instead: start with an empty data volume.
+- **Which data dir:** `DATA_DIR`, else `/data`. A `data_dir` set inside a
+  config file is not seen when that file is missing, so the check looks at
+  `DATA_DIR` or `/data`. The user ForgeMap runs as (uid 1000 in the image)
+  must be able to write it: until setup is finished, a data dir it cannot
+  write stops the start, and the log says why. Once set up, the page is
+  still served from one it cannot write, and the log warns that no change
+  is saved.
+- **The environment:** `FORGEMAP_LISTEN` and `DATA_DIR` still apply. `TZ` and
+  `FORGEMAP_TITLE` only fill in the setup form. `FORGEMAP_INCLUDE_PRIVATE`,
+  `FORGEMAP_REFRESH` and `FORGEMAP_FORKS` are not read; the log warns once
+  for each one that is set.
+- **The setup window:** a start that finds no account keeps setup open
+  for 5 minutes, and the log says until when (`setup: open the page and
+  make your account within 5 minutes, by 14:05:09. A restart opens setup
+  again.`). During those minutes anyone who can open the page, or a web
+  page open in a browser on your network, can make the account: start
+  ForgeMap when you are ready to set it up, and do not expose a new
+  install to the internet before the account exists. Once the window has
+  closed with no account, the page says so; restart ForgeMap to open it
+  again. If a new install shows anything but setup before you have made
+  an account (it asks you to sign in, or shows a page), someone else made
+  it first: stop ForgeMap, empty the data volume and start again. `-reset-password` alone does not undo it, because it keeps
+  the feed key and the saved settings: after it, press **Make a new key** in
+  Settings and check each forge and who can see the page.
+- **Settings** changes every key on this page but `listen` and `data_dir`,
+  and applies it live, without a restart. A forge's id is generated, never
+  edited, and is its name in a projects file.
+- **Who can see the page:** with "Only me, after signing in" in setup, or
+  "Ask for sign-in to see the page" in Settings (on by default), the pages,
+  the JSON API and the feed need the account. Settings always does.
+- **The feed key:** `fm_` and 32 characters, for feed readers and scripts.
+  It is accepted as `?key=`, as `Authorization: Bearer <key>`, or as Basic
+  auth with any user name and the key as the password, on `/feed.atom`,
+  `/api/*.json` and `POST /api/refresh` only, so a push webhook keeps
+  working. **Make a new key** in Settings stops the old one at once.
+- **`settings.json`** is mode 0600. It holds the forge tokens **in plain
+  text**, the password hash (PBKDF2-SHA256, 600,000 rounds), the two signing
+  secrets and the feed key (and, after `-reset-password`, the SHA-256 of its
+  one-time link, never the link, until the link is used or replaced or the
+  password is changed; the link stops working after 15 minutes): treat a
+  copy of the volume as a secret. Never edit it by hand; a file that cannot be read stops the
+  start, and it is never moved aside.
+- **A lost password:** `forgemap -reset-password` prints a new one; in
+  Docker, `docker exec forgemap forgemap -reset-password`. Run it as the
+  user ForgeMap runs as. Every browser is signed out, and the running server
+  takes it at the next sign-in. The feed key and the settings stay as they
+  were, and it says so. It also prints a one-time link,
+  `/signin?once=<token>`, to add to your ForgeMap address: when others'
+  wrong guesses have the sign-in page saying there were too many tries, it
+  lets one sign-in skip the wait. It works once, for 15 minutes, and still
+  needs the new password.
+- **Behind a reverse proxy:** the proxy must pass the browser's `Host` (or
+  set `X-Forwarded-Host`) and set `X-Forwarded-Proto`, or every form is
+  refused as sent from another site.
+- **Plain HTTP** sends the password across the network in clear: use HTTPS,
+  or keep the page on your LAN or VPN.
+- **One address, several apps:** cookies are shared across the ports of one
+  host name, so give ForgeMap a host name of its own.
+- **Forge requests** ignore `HTTP_PROXY` and `HTTPS_PROXY` and follow no
+  redirect. Each forge is tested with its token before it is saved.
+- **A forge with a self-signed certificate** (or one made for another
+  name, or out of date): **Connect** shows the certificate, with who it
+  was issued to and by, its last valid day and its fingerprint. Tick
+  **Trust this certificate for this forge** and ForgeMap accepts that
+  certificate, and no other, from that address. The forge's page in
+  Settings shows the trusted fingerprint and **Stop trusting**; when the
+  forge's certificate changes, the overview says so and the forge's page
+  shows the new one to check and trust. Replacing the token of a forge
+  that has moved to a certificate the normal check accepts also stops
+  trusting the old one. GitHub is always checked the normal way. A config-file install has no such setting, nor has GitHub:
+  mount the CA and set `SSL_CERT_FILE`, as the install guide's
+  "Self-signed certificates" section shows.
 
 ## The config file
 
@@ -126,10 +217,13 @@ site:
 |---|---|---|---|
 | `include_private` | bool | `false` (or `FORGEMAP_INCLUDE_PRIVATE`) | `false` drops private repos everywhere: projects, needs-you, ideas, events, the ship log and the map. `true` shows them like any other repo |
 
-The page has no login, so private repos are off unless you turn them on.
-With `true`, everything the [privacy list](Privacy-and-Security#who-can-see-the-page)
+A config file or quick-start install has no sign-in, so private repos are
+off unless you turn them on. With `true`, everything the [privacy list](Privacy-and-Security#who-can-see-the-page)
 names shows for private repos too (names, issue titles, commit messages),
 to anyone who can reach the page: put a login in front of it first.
+
+Set up in the browser, **Show private repos** works only while the page asks
+for sign-in, and turning sign-in off turns it off.
 
 With `false`, a repo shows only once it is known to be public:
 
@@ -391,7 +485,7 @@ bar count every check.
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `listen` | string | `FORGEMAP_LISTEN`, else `:8080` | The address to serve on. `-listen` wins |
-| `data_dir` | string | `DATA_DIR`, else `/data` | Where ForgeMap keeps `state.json` (events for 90 days, probe history, each project's last state) and the last good projects and ideas files. The image declares it a volume |
+| `data_dir` | string | `DATA_DIR`, else `/data` | Where ForgeMap keeps `state.json` (mode 0600: events for 90 days, probe history, each project's last state) and the last good projects and ideas files. Set up in the browser, also `settings.json` (see [Set up in the browser](#set-up-in-the-browser)). The image declares it a volume |
 
 ## The projects file
 
