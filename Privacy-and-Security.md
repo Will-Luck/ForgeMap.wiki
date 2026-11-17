@@ -5,8 +5,9 @@ to keep it private. Back to the [README](https://github.com/Will-Luck/forgemap#r
 
 ## Who can see the page
 
-- **Set up in the browser**, ForgeMap has one account. With **Sign in to
-  view** on (the default), only you, signed in, see the page, the JSON API,
+- **Set up in the browser**, ForgeMap has one account. With **Only me, after
+  signing in** (the default; in Settings, **Ask for sign-in to see the
+  page**), only you, signed in, see the page, the JSON API,
   the live stream and the feed; a [feed key](API#the-feed-key) opens the
   feed, the JSON API and the refresh for feed readers and scripts, and
   `/healthz` says only whether all is well. With it off, anyone who can
@@ -38,8 +39,8 @@ Everything the page shows, to whoever may view it:
 ## Who can ask for a refresh
 
 Whoever may view the page can also ask for a refresh, with **Refresh now** or
-`POST /api/refresh`: anyone who can reach it, or, while sign-in to view is
-on, only a request with the session or the feed key. ForgeMap starts at most one a minute; a request inside
+`POST /api/refresh`: anyone who can reach it, or, while the page asks for
+sign-in, only a request with the session or the feed key. ForgeMap starts at most one a minute; a request inside
 that minute starts nothing and says when the next can start. A refresh
 only reads again, and only what changed or failed: every forge's repo list
 and the projects and ideas files, and a repo's detail where its list moved
@@ -54,7 +55,8 @@ send (`Sec-Fetch-Site` of `cross-site` or `same-site`).
 
 ## Keep it private
 
-Set it up in the browser and leave **Sign in to view** on. With a config
+Set it up in the browser and keep **Only me, after signing in** (in
+Settings, **Ask for sign-in to see the page** stays on). With a config
 file or the quick-start variables, put it behind a reverse proxy that asks
 for a login (basic auth, or an OAuth or forward-auth proxy), or keep it on
 your LAN or VPN. Publish the
@@ -74,7 +76,7 @@ To show private repos, set `include_private: true` (or
 `FORGEMAP_INCLUDE_PRIVATE=true` without a file): then everything above shows
 for them too, to anyone who can reach the page, so only while sign-in is on
 (or behind a login, for a config file). Set up in the browser, **Show
-private repos** works only while **Sign in to view** is on, and turning
+private repos** works only while the page asks for sign-in, and turning
 sign-in off turns it off.
 
 A GitHub forge **without a token** cannot tell that a repo the projects file
@@ -116,7 +118,8 @@ More detail: [`probes`](Configuration-Reference#probes).
 - **Cookies:** when a visitor picks a theme, the page sets the cookie
   `theme` (for one year), so the server renders the theme the visitor chose.
   On an install set up in the browser, signing in also sets a session cookie
-  (until the browser closes, or 30 days with **Keep me signed in**) and a
+  (until the browser closes, or 12 hours at most; 30 days with **Keep me
+  signed in**) and a
   device cookie (one year), which lets that browser sign in while others'
   wrong guesses are being slowed down.
   The page also keeps `theme`, `lastVisit` and `lastVisitBaseline` in the

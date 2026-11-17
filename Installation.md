@@ -13,6 +13,7 @@ GitHub, Gitea or Forgejo, both, the tokens it needs and the Docker details. Back
 
 - [Try the demo](#try-the-demo)
 - [Set it up in the browser](#set-it-up-in-the-browser)
+- [Share a folder](#share-a-folder)
 - [GitHub only](#github-only)
 - [Gitea or Forgejo only](#gitea-or-forgejo-only)
 - [Both forges](#both-forges)
@@ -48,7 +49,8 @@ docker logs forgemap
 ```
 
 - **The setup code:** the log has the line `setup: open the page and type
-  this code to make your account: <code>`. Open http://127.0.0.1:8080, type
+  this code to make your account: <code>`. Each start prints a new code: use
+  the newest. Open http://127.0.0.1:8080, type
   it, make your account, connect your forges (each token is tested before
   it is saved) and choose who can see the page.
 - **When it applies:** no config file, none of `GITEA_URL`, `GITEA_TOKEN`,
@@ -56,7 +58,8 @@ docker logs forgemap
   has used before, with no settings in it, stops the start as before.
 - **Settings** changes everything later, without a restart.
 - **Forgot the password?** `docker exec forgemap forgemap -reset-password`
-  prints a new one and signs every browser out.
+  prints a new one and signs every browser out. Run it as the user ForgeMap
+  runs as.
 
 Four things to know before you open it up:
 
@@ -69,6 +72,34 @@ Four things to know before you open it up:
   in front, or keep the page on your LAN or VPN.
 - **Give it a host name of its own** when one address serves other apps:
   cookies are shared across the ports of one host name.
+
+## Share a folder
+
+**Extra sources** in Settings read files and folders inside the container:
+a notes folder, the Docker feed file, a projects or ideas file on disk. A
+container set up in the browser has none of yours until you share them, and
+Docker cannot add a folder to a running container, so make the container
+again with the same data volume:
+
+```bash
+docker stop forgemap
+docker rm forgemap
+docker run -d --name forgemap --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8080:8080 \
+  -v forgemap-data:/data \
+  -v "$PWD/notes:/notes:ro" \
+  ghcr.io/will-luck/forgemap:latest
+```
+
+- **The same `-v forgemap-data:/data`** keeps your account, forges and
+  settings: nothing is set up again, and no setup code is printed.
+- **`$PWD/notes`** is the folder on the host, and `/notes` is where the
+  container sees it, read-only. uid 1000 must be able to read it. Share each
+  folder you need the same way, each with its own `-v`.
+- **Then type `/notes`** in Settings, **Extra sources**, **Notes folder**,
+  and press **Save and apply**. The field says **Found** once the container
+  can see it.
 
 ## GitHub only
 
@@ -276,7 +307,8 @@ added.
 ## Docker
 
 - **Image:** Alpine, runs as uid 1000, listens on `8080`, no `HEALTHCHECK`
-  (`GET /healthz` answers with each source's state if you want one).
+  (`GET /healthz` answers with each source's state if you want one; set up
+  in the browser and asking for sign-in, only whether all is well).
 - **`/data`** is a volume: `state.json` (events for 90 days, probe history)
   and the last good projects and ideas files. Set up in the browser, it also
   holds `settings.json` (mode 0600): the forge tokens in plain text, the
@@ -293,7 +325,8 @@ added.
 - **Tokens** come in as `-e` variables and are named in the file as
   `${GITHUB_TOKEN}`.
 - **Notes:** mount the notes folder read-only. See
-  [Notes](Features#notes).
+  [Notes](Features#notes). Set up in the browser, see
+  [Share a folder](#share-a-folder).
 
 ### Containers on the page
 

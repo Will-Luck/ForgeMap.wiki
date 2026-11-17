@@ -7,8 +7,10 @@ and none needs a forge token. Back to the
 
 > **Who can read it is who can see the page.** With a config file or the
 > quick-start variables, anyone who can reach the page can read all of this.
-> Set up in the browser with **Sign in to view** on, it needs the session or
-> the [feed key](#the-feed-key). See [Privacy](Privacy-and-Security).
+> Set up in the browser, while the page asks for sign-in (**Only me, after
+> signing in** in setup, **Ask for sign-in to see the page** in Settings), it
+> needs the session or the [feed key](#the-feed-key). See
+> [Privacy](Privacy-and-Security).
 
 ## Contents
 
@@ -42,7 +44,7 @@ and none needs a forge token. Back to the
 
 ## The feed key
 
-On an install set up in the browser with **Sign in to view** on, a feed
+On an install set up in the browser, while the page asks for sign-in, a feed
 reader, a script or a webhook cannot type a password: it sends the feed key
 instead. The key is `fm_` and 32 characters, shown once in **Settings**,
 **Access**, when **Make a new key** makes it (which also stops the old one).
@@ -55,7 +57,7 @@ It works three ways:
 
 It opens `/feed.atom`, the `/api/*.json` endpoints and `POST /api/refresh`,
 and nothing else: the pages and Settings still need you signed in. With
-sign-in to view off, or with a config file, none of this needs a key.
+sign-in off, or with a config file, none of this needs a key.
 
 ## Stability
 
@@ -152,7 +154,7 @@ its link the project's page.
 - **An unknown kind or project** gives an empty feed, not an error.
 - **The same privacy as the page:** a repo the page hides is not in the
   feed, and note changes are in it only with a notes source.
-- **While sign-in to view is on** the feed needs the
+- **While the page asks for sign-in** the feed needs the
   [feed key](#the-feed-key): give a feed reader
   `/feed.atom?key=fm_...`, or the key as a Bearer token or Basic password.
 - **Links** use the address the feed was read at. A proxy in front must
@@ -194,7 +196,7 @@ In Gitea or Forgejo: the repo's or the org's **Settings**, **Webhooks**, a
 **Gitea** webhook to `https://status.example.com/api/refresh`, method
 `POST`, for push events. The forge must reach ForgeMap: behind a login, let
 the forge's address through to `/api/refresh`, or skip the webhook. Set up
-in the browser with sign-in to view on, give the webhook the
+in the browser, while the page asks for sign-in, give the webhook the
 [feed key](#the-feed-key): `https://status.example.com/api/refresh?key=fm_...`,
 or the key as a Bearer token or Basic password.
 
@@ -228,6 +230,6 @@ count and the Needs you count:
   it is large on a big site, and ForgeMap reads the forges once a minute.
 - **Behind a login:** point the widget at ForgeMap's own port from the
   dashboard's network, not through the login proxy.
-- **With sign-in to view on** (set up in the browser), add the
+- **While the page asks for sign-in** (set up in the browser), add the
   [feed key](#the-feed-key) to the widget's `url` as `?key=fm_...`, or send
   it as a Bearer token in the widget's headers.
