@@ -304,8 +304,26 @@ What needs a GitHub token:
 
 ### Self-signed certificates
 
-A forge whose certificate is signed by your own CA fails with "a certificate
-ForgeMap does not trust". Mount the CA file and point `SSL_CERT_FILE` at it:
+**Set up in the browser:** add the forge as usual. When its certificate is
+self-signed, made for another name or out of date, **Connect** comes back
+with the certificate: who it was issued to and by, its last valid day and
+its fingerprint (SHA-256). If you can, compare the fingerprint with the one
+your browser shows for the forge's own page. Then tick **Trust this
+certificate for this forge**, paste the token again and press **Connect**.
+ForgeMap then accepts that certificate, and no other, from that address;
+its name, dates and issuer are not checked again.
+
+The forge's page in Settings shows the trusted fingerprint and **Stop
+trusting**. When the forge gets a new certificate, the overview says so and
+the forge's page shows the new one with **Trust the new certificate**. A
+forge that moves to a certificate from a public authority no longer needs
+one trusted: press **Stop trusting**. GitHub's certificate is always
+checked the normal way: when it is refused, something on your network
+answers for GitHub, and the way out is the one below.
+
+**With a config file, or for GitHub:** a forge whose certificate is signed
+by your own CA fails with "a certificate ForgeMap does not trust". Mount the
+CA file and point `SSL_CERT_FILE` at it:
 
 ```bash
   -v "$PWD/certs/forge-ca.pem:/certs/forge-ca.pem:ro" \
