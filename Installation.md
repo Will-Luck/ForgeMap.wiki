@@ -53,14 +53,20 @@ docker logs forgemap
   http://127.0.0.1:8080, make your account, connect your forges (each token
   is tested before it is saved) and choose who can see the page. When the 5
   minutes are up with no account, the page says so, and
-  `docker restart forgemap` opens it again.
+  `docker restart forgemap` opens it again. If the page asks you to sign in
+  before you have made an account, someone else made it first: stop
+  ForgeMap, empty the data volume and start again. The password reset below
+  alone does not undo it, because it keeps the feed key and the saved
+  settings: after it, press **Make a new key** in Settings and check each
+  forge and who can see the page.
 - **When it applies:** no config file, none of `GITEA_URL`, `GITEA_TOKEN`,
   `GITHUB_TOKEN` or `GITHUB_OWNERS`, and a new data volume. A volume ForgeMap
   has used before, with no settings in it, stops the start as before.
 - **Settings** changes everything later, without a restart.
 - **Forgot the password?** `docker exec forgemap forgemap -reset-password`
-  prints a new one and signs every browser out. Run it as the user ForgeMap
-  runs as. It also prints a one-time link, `/signin?once=<token>`: add it
+  prints a new one and signs every browser out; the feed key and the
+  settings stay as they were. Run it as the user ForgeMap runs as. It also
+  prints a one-time link, `/signin?once=<token>`: add it
   to your ForgeMap address when the sign-in page says there were too many
   tries, and one sign-in skips the wait (it works once, for 15 minutes).
 
