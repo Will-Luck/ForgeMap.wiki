@@ -6,10 +6,10 @@ Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 ## Questions
 
 - **Does it write anything to my forges?** No. Every call is a read.
-- **What does it store?** Only `/data/state.json` and the last good copies
-  of the projects and ideas files, plus, on an install set up in the
-  browser, `/data/settings.json` (its settings, tokens, password hash and
-  feed key; mode 0600).
+- **What does it store?** Only `/data/state.json` (mode 0600) and the last
+  good copies of the projects and ideas files, plus, on an install set up
+  in the browser, `/data/settings.json` (its settings, tokens, password
+  hash and feed key; mode 0600).
 - **Does it have a sign-in?** Set up in the browser, yes: one account, with
   no other users and no single sign-on. A config file or quick-start
   install has none; put a login in front of it

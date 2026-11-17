@@ -48,23 +48,28 @@ docker run -d --name forgemap --restart unless-stopped \
 docker logs forgemap
 ```
 
-- **The setup code:** the log has the line `setup: open the page and type
-  this code to make your account: <code>`. Each start prints a new code: use
-  the newest. Open http://127.0.0.1:8080, type
-  it, make your account, connect your forges (each token is tested before
-  it is saved) and choose who can see the page.
+- **The setup window:** for 5 minutes after a start that finds no
+  account, setup is open; the log says until when. Open
+  http://127.0.0.1:8080, make your account, connect your forges (each token
+  is tested before it is saved) and choose who can see the page. When the 5
+  minutes are up with no account, the page says so, and
+  `docker restart forgemap` opens it again.
 - **When it applies:** no config file, none of `GITEA_URL`, `GITEA_TOKEN`,
   `GITHUB_TOKEN` or `GITHUB_OWNERS`, and a new data volume. A volume ForgeMap
   has used before, with no settings in it, stops the start as before.
 - **Settings** changes everything later, without a restart.
 - **Forgot the password?** `docker exec forgemap forgemap -reset-password`
   prints a new one and signs every browser out. Run it as the user ForgeMap
-  runs as.
+  runs as. It also prints a one-time link, `/signin?once=<token>`: add it
+  to your ForgeMap address when the sign-in page says there were too many
+  tries, and one sign-in skips the wait (it works once, for 15 minutes).
 
 Four things to know before you open it up:
 
-- **Set it up before you publish the port** anywhere but `127.0.0.1`: until
-  the account exists, whoever has the setup code can make it.
+- **Set it up before you publish the port** anywhere but `127.0.0.1`:
+  during the first 5 minutes anyone who can open the page can make the
+  account. Start ForgeMap when you are ready to set it up, and do not
+  expose a new install to the internet before the account exists.
 - **Behind a reverse proxy**, the proxy must pass the browser's `Host` (or
   set `X-Forwarded-Host`) and set `X-Forwarded-Proto`, or every form is
   refused as sent from another site.
@@ -93,7 +98,7 @@ docker run -d --name forgemap --restart unless-stopped \
 ```
 
 - **The same `-v forgemap-data:/data`** keeps your account, forges and
-  settings: nothing is set up again, and no setup code is printed.
+  settings: nothing is set up again, and setup does not open.
 - **`$PWD/notes`** is the folder on the host, and `/notes` is where the
   container sees it, read-only. uid 1000 must be able to read it. Share each
   folder you need the same way, each with its own `-v`.

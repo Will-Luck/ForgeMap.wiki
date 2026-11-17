@@ -94,8 +94,9 @@ pages, logs, errors or `/api/site.json`. Every forge call is a read.
 
 Set up in the browser, the tokens you paste sit in `settings.json` in the
 data volume **in plain text**, beside the password hash, the signing secrets
-and the feed key. The file is mode 0600; treat a copy of the volume as a
-secret. A token is tested before it is saved, and a saved token is only
+and the feed key (and, for 15 minutes after a password reset, the SHA-256 of
+its one-time sign-in link). The file is mode 0600; treat a copy of the
+volume as a secret. A token is tested before it is saved, and a saved token is only
 ever sent to the address it was saved with. Forge requests then ignore
 `HTTP_PROXY` and `HTTPS_PROXY` and follow no redirect.
 
