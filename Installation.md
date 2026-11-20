@@ -13,6 +13,7 @@ GitHub, Gitea or Forgejo, both, the tokens it needs and the Docker details. Back
 
 - [Try the demo](#try-the-demo)
 - [Set it up in the browser](#set-it-up-in-the-browser)
+- [Move a config-file install to Settings](#move-a-config-file-install-to-settings)
 - [Share a folder](#share-a-folder)
 - [GitHub only](#github-only)
 - [Gitea or Forgejo only](#gitea-or-forgejo-only)
@@ -51,7 +52,8 @@ docker logs forgemap
 - **The setup window:** for 5 minutes after a start that finds no
   account, setup is open; the log says until when. Open
   http://127.0.0.1:8080, make your account, connect your forges (each token
-  is tested before it is saved) and choose who can see the page. When the 5
+  is tested before it is saved; GitHub can be added with no token, for
+  public repos only) and choose who can see the page. When the 5
   minutes are up with no account, the page says so, and
   `docker restart forgemap` opens it again. If a new install shows anything
   but setup before you have made an account (it asks you to sign in, or
@@ -84,6 +86,32 @@ Four things to know before you open it up:
   in front, or keep the page on your LAN or VPN.
 - **Give it a host name of its own** when one address serves other apps:
   cookies are shared across the ports of one host name.
+
+## Move a config-file install to Settings
+
+An install that runs from a config file or the quick-start variables has no
+sign-in and no Settings page. One command moves it, with its forges, their
+tokens, its page settings and its history:
+
+```bash
+docker exec forgemap forgemap -import-config
+```
+
+- **It prints a one-time setup code** and the next two steps, written for
+  your install. It contacts no forge and changes nothing but
+  `settings.json` in the data volume.
+- **Then run the container again without its config:** rename
+  `forgemap.yml` on the host (or drop the config mount when nothing else
+  is in it: keep it when your projects file, ideas file or notes are
+  there), remove the container and run it with the same data volume and
+  without `FORGEMAP_CONFIG`, `GITEA_URL`, `GITEA_TOKEN`, `GITHUB_TOKEN` and
+  `GITHUB_OWNERS`. `docker restart` is not enough: it keeps the variables.
+- **Open the page within 5 minutes** and make your account with the setup
+  code. The code stops someone who reaches the page before you from taking
+  an install that already holds your tokens.
+
+Every step, what is carried, how to undo it and what to do about a lost
+code: [Moving to Settings](Configuration-Reference#moving-to-settings).
 
 ## Share a folder
 
@@ -296,7 +324,9 @@ What needs a GitHub token:
 
 - **Without a token** GitHub allows 60 requests an hour, so a tokenless
   forge reads each named repo lightly: the repo, its open issues and its
-  latest release, every 30 minutes.
+  latest release, every 30 minutes. In Settings and setup such a forge
+  shows as **No token: public repos only**, and **Add a token** gives it
+  one later.
 - **With a token** the limit is 5,000 an hour, and every read is conditional
   (ETags), so unchanged data costs little.
 - **A spent limit** is named in the forge's status with the time it resets,

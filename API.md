@@ -77,7 +77,7 @@ and ignore the rest.
 | `sources` | Each source's `name`, `ok`, `refreshed_at`, and its `error` or `note` when there is one |
 | `stats` | The overview's counts: `total` projects, `active`, `live`, `quiet`, `dormant`, `on_hold`, `archived`, `needs_you`, `open_issues`, `open_prs`, `releases_last_30d`, `ideas` |
 | `categories` | Each category's `key`, `label`, `icon`, `hue` and project `count` |
-| `projects` | Every project in the overview's order: `slug`, `name`, `tier`, `headline`, its repo, deploy, probes, issues, PRs, CI runs, commits, releases, notes, ideas and links |
+| `projects` | Every project in the overview's order: `slug`, `name`, `tier`, `headline`, its repo, deploy, probes, issues, PRs, CI runs, commits, releases, notes, ideas and links. `issues` and `prs` hold the 10 newest open ones (`issues` also holds up to 10 of a mirror's); `issues_all` and `prs_all` (since 0.3.1) hold up to 50 of each per repo, each item naming its `repo`, with `draft` on a draft pull request; `issue_repos` lists the repos of a project that has more than one, with their open counts |
 | `needs_you` | Each item that waits on you: `project`, `verb` (Fix, Deploy, Review, Confirm or Decide), `text`, `level`, `at`, `href` |
 | `events` | The activity feed: the last 14 days, newest first |
 | `releases` | Releases of every project, newest first, the last 18 months |

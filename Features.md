@@ -8,6 +8,7 @@ Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 - [What it shows](#what-it-shows)
 - [Project states](#project-states)
 - [The overview](#the-overview)
+- [Open issues](#open-issues)
 - [How projects form](#how-projects-form)
 - [Needs you](#needs-you)
 - [Where it runs](#where-it-runs)
@@ -46,8 +47,10 @@ folded.
 ## The overview
 
 - **Count tiles:** Projects, Active, Live, Needs you, Open issues (with the
-  open PR count) and Shipped in 30 days. Most tiles jump to their section,
-  or to the ship log.
+  open PR count) and Shipped in 30 days. The first four jump to their
+  section. **Open issues** opens the [issues page](#open-issues), and
+  **Shipped in 30 days** opens the [ship log](#ship-log-and-map) at just
+  those releases.
 - **Commit strip:** one bar per week for 53 weeks. It links to the ship log.
 - **Needs you:** up to 8 cards, the rest behind "Show N more". See
   [Needs you](#needs-you).
@@ -61,6 +64,30 @@ folded.
 - **All projects:** category filters, then one section per state. Each card
   shows up to 5 chips (such as running version, CI, issues and PRs) and a
   12-week commit sparkline.
+
+## Open issues
+
+The **Open issues** tile opens `/issues`: every open issue and pull request
+ForgeMap has read, on one page.
+
+- **Two sections,** Issues and Pull requests, each grouped by project. In a
+  project the most recently updated comes first, and a GitHub mirror's
+  issues sit under their own heading.
+- **Each row** links to the forge and shows the number, title, labels,
+  comment count and when it was last updated. A draft pull request says so,
+  and a project with several repos names the repo on each row.
+- **Up to 50 of each per repo.** Where a repo has more, the page says
+  "Showing 50 of 80." and links to the forge for the rest. A repo that has
+  not been read yet says "Not read yet."
+- **Issues only** for a mirror, and for a GitHub repo read with no token:
+  their pull requests are not read.
+- **Which 50:** the most recently updated. On Gitea and Forgejo, and on a
+  GitHub mirror or a GitHub repo read with no token, the issues are taken
+  from the newest opened.
+- **At 0** the tile is a plain number, with no link.
+
+The project page still lists a project's 10 newest, and search,
+[Needs you](#needs-you) and [label ideas](#ideas) read those 10.
 
 ## How projects form
 
@@ -168,7 +195,10 @@ Settings: [Plans and changelogs](Configuration-Reference#plans-and-changelogs).
 
 - **Ship log:** commits per day for 53 weeks, with the busiest day and the
   current streak, then every release of the last 18 months, by month. A
-  deployed release has a **running** badge.
+  deployed release has a **running** badge. **Last 30 days**
+  (`/ships?days=30`, where the overview's **Shipped in 30 days** tile
+  leads) shows only the releases that tile counts; **Show all 18 months**
+  goes back.
 - **Map:** every project as a star, grouped by category. Colour and the
   corner badge give the state, size gives the last 12 weeks of commits, and
   lines are relations. Hover or focus a star to light up its neighbours.
@@ -179,9 +209,12 @@ Settings: [Plans and changelogs](Configuration-Reference#plans-and-changelogs).
 Press **Ctrl K** (Cmd K on a Mac) or **/** to search projects, ideas, open
 issues and commands. Letters match in order, so a few are enough.
 
-The commands: Overview, Ideas (when there are ideas), Ship log, Map,
-**Toggle theme**, **Refresh now** (unless `refresh: false` turns it off) and
-**Surprise me**.
+The commands: Overview, Ideas (when there are ideas), Ship log, Map, Open
+issues, **Toggle theme**, **Refresh now** (unless `refresh: false` turns it
+off) and **Surprise me** (when there are ideas). On an install run from a config file or the
+quick-start variables, typing **settings** also finds **Settings (off on
+this install)**, a link to
+[Moving to Settings](Configuration-Reference#moving-to-settings).
 
 ## Live updates
 

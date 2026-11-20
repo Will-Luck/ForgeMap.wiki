@@ -22,7 +22,7 @@ Everything the page shows, to whoever may view it:
 | What | What anyone can see |
 |---|---|
 | **Repos** | Names and links (which show your forge's address); descriptions, default branches, stars, open issue and PR counts, archived and mirror flags, tags and their dates. **Private repos** only when you turn them on (`include_private: true`); they are off by default. |
-| **Issues and PRs** | Titles, numbers, labels and their colours, authors, comment counts and dates (up to 10 open issues and 10 open PRs per project, and 10 of its mirror's issues), and the titles of those that wait on you. |
+| **Issues and PRs** | Titles, numbers, labels and their colours, authors, comment counts and dates (up to 50 open issues and 50 open PRs per repo, and 50 of a mirror's issues), and the titles of those that wait on you. |
 | **Commits** | The first line of each recent commit message, its author name, SHA and date; weekly commit counts; a year of daily contribution counts of the token users (the heatmap), which count all their activity, private repos included whatever `include_private` says (numbers only, no repo names). |
 | **CI** | Run titles, branches, workflow names, state and times. |
 | **Releases** | Tag names and release titles (not release notes), with dates. |
@@ -97,8 +97,13 @@ data volume **in plain text**, beside the password hash, the signing secrets
 and the feed key (and, after a password reset, the SHA-256 of its one-time
 sign-in link until the link is used or replaced or the password is changed;
 the link stops working after 15 minutes). The file is mode 0600; treat a copy of the
-volume as a secret. A token is tested before it is saved, and a saved token is only
-ever sent to the address it was saved with. Forge requests then ignore
+volume as a secret. A token you paste is tested before it is saved (a GitHub forge can
+be saved with no token, for public repos only); one brought in by
+`forgemap -import-config` is not. A saved token is only
+ever sent to the address it was saved with. An install moved from a config file or the
+quick-start variables with `forgemap -import-config` holds its tokens in `settings.json` before it has an account:
+the command prints a one-time setup code, kept only as a SHA-256, and no account can be
+made without it. Forge requests then ignore
 `HTTP_PROXY` and `HTTPS_PROXY` and follow no redirect.
 
 ## Homepage probes

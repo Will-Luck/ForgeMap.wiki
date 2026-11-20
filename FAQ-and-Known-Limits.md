@@ -13,7 +13,12 @@ Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 - **Does it have a sign-in?** Set up in the browser, yes: one account, with
   no other users and no single sign-on. A config file or quick-start
   install has none; put a login in front of it
-  ([Behind a login](Installation#behind-a-login)).
+  ([Behind a login](Installation#behind-a-login)), or move it to Settings
+  with `forgemap -import-config`
+  ([how](Installation#move-a-config-file-install-to-settings)).
+- **Where is the Settings page?** Only an install set up in the browser has
+  one. On a config-file or quick-start install `/settings` says so and
+  links to the steps that move it.
 - **GitLab, Bitbucket, several Docker hosts, more users, notifications?**
   Not in this version.
 - **Does it need JavaScript?** No. Every page reads the same without it;
@@ -35,9 +40,9 @@ Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 - **An org in `owners` on Gitea or Forgejo** is read from its own list when
   the token has the `read:organization` scope, and from the same list as a
   user when it does not.
-- **Label ideas** come from each repo's 10 newest open issues, the ones
-  ForgeMap already reads. On a busy repo an older labelled issue does not
-  show.
+- **Label ideas** come from each repo's 10 newest open issues. On a busy
+  repo an older labelled issue does not show as an idea, though the
+  [issues page](Features#open-issues) lists up to 50.
 - **Quote the ideas marker** in YAML: `marker: "forgemap-idea:"`. An
   unquoted value ending in `:` fails to load.
 - **`${VAR}` expands only in string fields.** `heatmap: ${H}` fails to load,
