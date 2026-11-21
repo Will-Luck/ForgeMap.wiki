@@ -30,7 +30,7 @@ Everything the page shows, to whoever may view it:
 | **The projects file** | Every project's name, summary, description, stack, "runs on" text, categories, holds and their reasons, relations, links, and each `urls:` link **and probe URL**, which can name internal hosts. |
 | **Probes** | Each URL's state, HTTP code, latency and 24-hour history, and each repo homepage probed. |
 | **Docker**, when set up | Container names, image names (with their registry), versions, states and Docker's status text, and the host label. |
-| **F-Droid**, when set up | The published version. |
+| **F-Droid**, when set up | The published version. An error names the index by its scheme, host and path only, never a user, password or query in its address. |
 | **Notes**, when set up | File names, names, descriptions, index lines and each markdown note's text. |
 | **Ideas** | Titles, pitches, reasons, and links to issues. |
 | **Events** | Events for 14 days (releases, deploys, containers, CI, commits, issues, probes, notes and state changes). |
@@ -62,6 +62,18 @@ for a login (basic auth, or an OAuth or forward-auth proxy), or keep it on
 your LAN or VPN. Publish the
 port on loopback (`-p 127.0.0.1:8080:8080`) unless something in front of it
 guards it. [Behind a login](Installation#behind-a-login) has a Caddy example.
+
+**Addresses.** Keeping ForgeMap on your LAN or VPN does not stop a web page
+open in a browser on that network from reaching it under a name of its own
+(DNS rebinding). With sign-in on, that page gets nothing of yours. With
+sign-in off, or with a config file or the quick-start variables, list the
+names ForgeMap should answer to: in Settings, **Addresses this page answers
+to**, or `site.hosts`, or `FORGEMAP_HOSTS`. A request at any other name then
+gets status 421 and none of the page. IP addresses, `localhost` and names
+without a dot always work. The list is empty by default, which answers to
+any name. A new install's 5-minute setup window has no list yet: make your
+account as soon as it starts. More detail:
+[Addresses](Configuration-Reference#addresses).
 
 ## Private repos
 
@@ -96,7 +108,8 @@ Set up in the browser, the tokens you paste sit in `settings.json` in the
 data volume **in plain text**, beside the password hash, the signing secrets
 and the feed key (and, after a password reset, the SHA-256 of its one-time
 sign-in link until the link is used or replaced or the password is changed;
-the link stops working after 15 minutes). The file is mode 0600; treat a copy of the
+the link stops working after 15 minutes). The file is mode 0600, as are the state and
+cache files beside it; treat a copy of the
 volume as a secret. A token you paste is tested before it is saved (a GitHub forge can
 be saved with no token, for public repos only); one brought in by
 `forgemap -import-config` is not. A saved token is only

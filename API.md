@@ -59,6 +59,10 @@ It opens `/feed.atom`, the `/api/*.json` endpoints and `POST /api/refresh`,
 and nothing else: the pages and Settings still need you signed in. With
 sign-in off, or with a config file, none of this needs a key.
 
+Changing your password does not change the feed key, so feed readers and
+scripts keep working. If someone else may have used the account, press
+**Make a new key** as well.
+
 ## Stability
 
 **Fields are added, never renamed or removed.** Only a major version can

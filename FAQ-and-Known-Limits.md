@@ -52,8 +52,20 @@ Back to the [README](https://github.com/Will-Luck/forgemap#readme).
 - **Notes symlinks** that leave the notes folder, and absolute symlinks, are
   not followed. Files over 1 MiB are skipped.
 - **Plans** need a date at the start of the file or folder name.
+- **A long CHANGELOG.md or plan file** is read for its first 1 MiB. An
+  Unreleased item is cut at 1024 bytes, and the Unreleased section is read
+  for 500 lines.
 
 ## Known limits
+
+- **Sign-in can be held shut for new browsers.** Five wrong passwords in 5
+  minutes make every browser that has not signed in before wait a minute,
+  and someone who keeps guessing can keep that wait going. Nobody gets in
+  that way. A browser that has signed in before is not held, and the feed
+  key keeps working. Block the guesser at your proxy or firewall; the link
+  from `forgemap -reset-password` lets one sign-in skip the wait.
+- **One F-Droid index read** can use a few times its 256 MiB read limit in
+  memory while it is being read. Name only indexes you trust.
 
 - **Homepage probes** do not refuse NAT64, benchmarking or other reserved
   ranges; they report only up or down and the latency.

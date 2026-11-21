@@ -292,6 +292,20 @@ status.example.com {
 Run the binary as `forgemap` with the same variables and `DATA_DIR` set to a
 folder it can write, or `forgemap -demo`.
 
+### Checking a download
+
+Each release lists the SHA-256 of every binary in `SHA256SUMS`. From 0.3.2
+the binaries and the ghcr.io image also carry signed build provenance, which
+shows they were built by this repository's release workflow. With the
+[GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify forgemap-linux-amd64 --repo Will-Luck/forgemap \
+  --signer-workflow Will-Luck/ForgeMap/.github/workflows/release.yml
+gh attestation verify oci://ghcr.io/will-luck/forgemap:0.3.2 --repo Will-Luck/forgemap \
+  --signer-workflow Will-Luck/ForgeMap/.github/workflows/release.yml
+```
+
 ## Tokens and scopes
 
 ForgeMap only reads. Give it a token that can only read.
